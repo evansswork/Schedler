@@ -35,7 +35,7 @@ AKUN
 ● YT #2      3/10
 ● TikTok     5/10
 ```
-Each account row shows a platform color dot plus a usage meter (IG = today's quota; Buffer = queued slots). Click to filter the calendar.
+Each account row shows its avatar (Buffer channel photo, or initials with a platform dot) plus a usage meter (IG = today's quota; Buffer = queued slots). Click to show only that account in Kalender and Antrian; on phones the same filter is a row of account chips.
 
 ## 3. Screens
 
@@ -44,7 +44,8 @@ Each account row shows a platform color dot plus a usage meter (IG = today's quo
 - Week view (default) and Month view; "Hari ini" button; prev/next.
 - Each post is a **chip**: platform dot(s), time, first 30 characters of caption, orientation icon. A chip with several targets at the same time shows stacked dots.
 - Drag a chip to reschedule (confirm dialog if it was already sent to Buffer; the change syncs automatically).
-- Empty slot cells (from AutoSchedule slots) show a dashed outline with "+". Clicking opens the composer prefilled with that slot.
+- Week view chips span an hour and show a 9:16 thumbnail, time and two lines of caption.
+- Empty slot cells (from AutoSchedule slots) show a dashed outline with "+" (merged per time across accounts, or only the filtered account). Clicking opens the composer prefilled with those accounts and that time.
 - Filters: account multi-select, status (Terjadwal / Tayang / Gagal).
 
 ### 3.2 Composer (side panel), the most important screen
@@ -68,7 +69,9 @@ Validation: inline, never blocking typing. Blocking errors only on submit (e.g. 
 - Three numbers on top (Terjadwal, Tayang hari ini, Gagal); each opens its tab.
 - Posts grouped by WIB day ("Hari ini", "Besok", "Kemarin" or the date). Each row: 9:16 thumbnail (tap to play), time, account, status badge, caption, actions (Ubah jadwal, Batalkan, Coba lagi, Buka post).
 - **Ubah jadwal:** dialog with a WIB date-time field and the account's next 3 free slots as one-tap choices; a post already in Buffer is moved there too.
-- Bulk select → reschedule / cancel.
+- **⋯ menu:** Edit caption (YouTube: title + description; a post already in Buffer is taken back and re-sent), Posting sekarang (due in 2 minutes), Batalkan.
+- **Empty slots (Buffer-style):** with one account selected, Terjadwal shows its empty slots for the next 7 days between the posts; "Isi slot" opens the composer on that account and time.
+- Bulk select (checkbox per post) → floating bar: Ubah jadwal (all to one time) / Batalkan.
 
 ### 3.4 Perlu perhatian
 

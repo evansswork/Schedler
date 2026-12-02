@@ -338,3 +338,33 @@ def test_payload_per_platform(session: Session, media: MediaAsset) -> None:
     with time_machine.travel(T - timedelta(days=1), tick=False):
         data = BufferPublisher(tiktok, settings).payload(target, media)
     assert "metadata" not in data
+
+
+@pytest.mark.usefixtures("live")
+def test_editing_a_post_in_buffer_takes_it_back_for_a_resend(
+    auth_client: TestClient, session: Session, buffer: FakeBuffer, media: MediaAsset
+) -> None:
+    target = sent(session, media, linked(session))
+    res = auth_client.patch(
+        f"/api/v1/targets/{target.id}", json={"caption": " Caption baru ", "title": "Judul baru"}
+    )
+    assert res.status_code == 200, res.text
+    assert buffer.calls["delete"] == 1
+    session.refresh(target)
+    assert (target.status, target.provider_ref) == (TargetStatus.queued_local, None)
+    assert (target.caption, target.title) == ("Caption baru", "Judul baru")
+
+
+def test_edit_rules(auth_client: TestClient, session: Session, media: MediaAsset) -> None:
+    ig = make_account(session)
+    waiting = make_target(session, media, ig, status=TargetStatus.queued_local, title="Lama")
+    res = auth_client.patch(f"/api/v1/targets/{waiting.id}", json={"caption": "Halo"})
+    assert res.status_code == 200, res.text
+    assert (res.json()["caption"], res.json()["title"]) == ("Halo", "Lama")
+
+    tags = " ".join(f"#t{i}" for i in range(31))
+    res = auth_client.patch(f"/api/v1/targets/{waiting.id}", json={"caption": tags})
+    assert res.json()["error"]["code"] == "too_many_hashtags"
+
+    done = make_target(session, media, ig, status=TargetStatus.published)
+    assert auth_client.patch(f"/api/v1/targets/{done.id}", json={"caption": "x"}).status_code == 409

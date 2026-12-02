@@ -156,3 +156,21 @@ def test_instagram_hashtag_limit(auth_client: TestClient, session: Session) -> N
         },
     )
     assert res.json()["error"]["message"] == "Caption Instagram maksimal 30 hashtag."
+
+
+def test_free_slots_until_skips_taken_and_stops_at_end(session: Session) -> None:
+    from app.services.slots import free_slots_until
+
+    account = make_account(session, slots=["19:30", "21:30"])
+    make_target(session, make_media(session), account, scheduled_at=utc(24, 14))  # 21.30 taken
+    with time_machine.travel(TUESDAY_19_WIB, tick=False):
+        got = free_slots_until(session, account, utc(26, 0))  # until Thursday 07.00 WIB
+    assert got == [utc(24, 12), utc(25, 12), utc(25, 14)]
+
+
+def test_free_slots_endpoint(auth_client: TestClient, session: Session) -> None:
+    account = make_account(session)
+    end = (utcnow() + timedelta(days=60)).isoformat()  # capped at 31 days
+    res = auth_client.get("/api/v1/slots/free", params={"account_ids": account.id, "end": end})
+    assert res.status_code == 200, res.text
+    assert 5 * 30 <= len(res.json()[account.id]) <= 5 * 31

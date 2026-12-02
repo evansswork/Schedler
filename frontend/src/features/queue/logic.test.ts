@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { groupByDay, isTodayWIB } from './logic'
+import { groupByDay, isTodayWIB, withSlots } from './logic'
 
 // 2 Dec 2026, 10.00 WIB
 const now = new Date('2026-12-02T03:00:00Z')
@@ -34,5 +34,20 @@ describe('isTodayWIB', () => {
   it('uses the WIB date, not UTC', () => {
     expect(isTodayWIB('2026-12-01T17:30:00Z', now)).toBe(true) // 00.30 WIB on the 2nd
     expect(isTodayWIB('2026-12-02T17:30:00Z', now)).toBe(false)
+  })
+})
+
+describe('withSlots', () => {
+  it('interleaves empty slots with posts by time', () => {
+    const items = withSlots(
+      [at('2026-12-02T13:30:00Z'), at('2026-12-02T12:30:00Z')],
+      ['2026-12-02T14:30:00Z', '2026-12-02T12:00:00Z'],
+    )
+    expect(items.map((i) => [i.kind, i.scheduled_at.slice(11, 16)])).toEqual([
+      ['slot', '12:00'],
+      ['post', '12:30'],
+      ['post', '13:30'],
+      ['slot', '14:30'],
+    ])
   })
 })

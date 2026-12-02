@@ -276,6 +276,23 @@ export interface paths {
         patch: operations["reschedule_targets_api_v1_targets_reschedule_patch"];
         trace?: never;
     };
+    "/api/v1/targets/{target_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Target */
+        patch: operations["patch_target_api_v1_targets__target_id__patch"];
+        trace?: never;
+    };
     "/api/v1/targets/{target_id}/retry": {
         parameters: {
             query?: never;
@@ -339,6 +356,26 @@ export interface paths {
          * @description Where `count` videos would land per account in "Slot berikutnya" mode.
          */
         get: operations["preview_slots_api_v1_slots_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/slots/free": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Free Slots
+         * @description Empty slots from now until `end` per account (max 31 days ahead).
+         */
+        get: operations["free_slots_api_v1_slots_free_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -427,6 +464,8 @@ export interface components {
             label: string;
             /** Handle */
             handle: string;
+            /** Avatar Url */
+            avatar_url: string | null;
             route: components["schemas"]["Route"];
             /** Active */
             active: boolean;
@@ -489,6 +528,8 @@ export interface components {
             name: string;
             /** Is Disconnected */
             is_disconnected: boolean;
+            /** Avatar */
+            avatar: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -662,6 +703,13 @@ export interface components {
          * @enum {string}
          */
         ScheduleMode: "exact" | "slot";
+        /** TargetEdit */
+        TargetEdit: {
+            /** Caption */
+            caption?: string | null;
+            /** Title */
+            title?: string | null;
+        };
         /** TargetRead */
         TargetRead: {
             /** Id */
@@ -1184,6 +1232,41 @@ export interface operations {
             };
         };
     };
+    patch_target_api_v1_targets__target_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TargetEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     retry_target_api_v1_targets__target_id__retry_post: {
         parameters: {
             query?: never;
@@ -1282,6 +1365,40 @@ export interface operations {
             query: {
                 account_ids: string[];
                 count: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string[];
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    free_slots_api_v1_slots_free_get: {
+        parameters: {
+            query: {
+                account_ids: string[];
+                end: string;
             };
             header?: never;
             path?: never;

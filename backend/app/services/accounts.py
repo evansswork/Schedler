@@ -280,6 +280,7 @@ async def connect_buffer(
             "buffer_channel_id": channel_id,
             "buffer_key_ref": key_ref,
             "handle": channel.name,
+            "avatar_url": channel.avatar,
             "route": Route.buffer,
         }
     )

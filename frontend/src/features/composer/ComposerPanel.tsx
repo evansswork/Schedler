@@ -13,7 +13,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { api, type Account, type Media, type PostBatch, type Target } from '@/lib/api'
-import { fromWibInput } from '@/lib/format'
+import { formatWIB, fromWibInput, toWibInput } from '@/lib/format'
 import { queryKeys } from '@/lib/queryKeys'
 
 import { AccountPicker } from './AccountPicker'
@@ -44,9 +44,17 @@ function savedValues(): ComposerValues {
   return { ...emptyValues(), ...readJson<Partial<ComposerValues>>(DRAFT_KEY, {}) }
 }
 
-type Props = { open: boolean; onOpenChange: (open: boolean) => void; accounts: Account[] }
+/** "Isi slot": open the composer on these accounts at this time (UTC ISO). */
+export type ComposerPreset = { accountIds: string[]; at: string }
 
-export function ComposerPanel({ open, onOpenChange, accounts }: Props) {
+type Props = {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  accounts: Account[]
+  preset: ComposerPreset | null
+}
+
+export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
   const queryClient = useQueryClient()
   const form = useForm<ComposerValues>({
     defaultValues: savedValues(),
@@ -75,6 +83,14 @@ export function ComposerPanel({ open, onOpenChange, accounts }: Props) {
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accountIds))
   }, [rows, accountIds, mode])
 
+  const presetTime = preset ? toWibInput(new Date(preset.at)) : null
+  useEffect(() => {
+    if (!open || !preset) return
+    form.setValue('accountIds', preset.accountIds)
+    form.setValue('mode', 'exact')
+    if (form.getValues('rows').length) form.setValue('rows.0.time', toWibInput(new Date(preset.at)))
+  }, [open, preset, form])
+
   // Prefill each caption from TikTok once it is known, unless the owner already typed one.
   useEffect(() => {
     rows.forEach((row, i) => {
@@ -88,7 +104,11 @@ export function ComposerPanel({ open, onOpenChange, accounts }: Props) {
   function addMedia(added: Media[]) {
     const known = new Set(mediaIds)
     const fresh = added.filter((m) => !known.has(m.id))
-    const times = nextTimes(fresh.length, new Date(), rows.at(-1)?.time)
+    // The first video of an "Isi slot" composer takes that slot; the rest follow hourly.
+    const times =
+      presetTime && rows.length === 0
+        ? [presetTime, ...nextTimes(fresh.length - 1, new Date(), presetTime)]
+        : nextTimes(fresh.length, new Date(), rows.at(-1)?.time)
     append(
       fresh.map((m, i) => ({
         mediaId: m.id,
@@ -153,7 +173,9 @@ export function ComposerPanel({ open, onOpenChange, accounts }: Props) {
         <SheetHeader className="border-b px-4 py-3">
           <SheetTitle className="text-base font-medium">Buat post</SheetTitle>
           <SheetDescription className="text-[13px]">
-            Tempel link TikTok atau upload MP4, pilih akun dan waktunya.
+            {preset
+              ? `Isi slot ${formatWIB(preset.at)}. Tempel link TikTok atau upload MP4.`
+              : 'Tempel link TikTok atau upload MP4, pilih akun dan waktunya.'}
           </SheetDescription>
         </SheetHeader>
 

@@ -36,3 +36,25 @@ export function groupByDay<T extends { scheduled_at: string }>(
   }
   return [...groups.values()]
 }
+
+export type QueueItem<T> =
+  { kind: 'post'; scheduled_at: string; target: T } | { kind: 'slot'; scheduled_at: string }
+
+/** Posts plus empty slot times, in time order (posts first when they share a minute). */
+export function withSlots<T extends { scheduled_at: string }>(
+  targets: readonly T[],
+  slots: readonly string[],
+): QueueItem<T>[] {
+  const items: QueueItem<T>[] = [
+    ...targets.map((target) => ({
+      kind: 'post' as const,
+      scheduled_at: target.scheduled_at,
+      target,
+    })),
+    ...slots.map((at) => ({ kind: 'slot' as const, scheduled_at: at })),
+  ]
+  const time = (iso: string) => new Date(iso).getTime()
+  return items.sort(
+    (a, b) => time(a.scheduled_at) - time(b.scheduled_at) || (a.kind === 'post' ? -1 : 1),
+  )
+}

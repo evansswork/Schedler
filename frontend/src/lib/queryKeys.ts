@@ -11,6 +11,7 @@ export const queryKeys = {
   health: ['health'] as const,
   bufferChannels: ['buffer-channels'] as const,
   ytCategories: ['yt-categories'] as const,
+  slotsFree: (accountIds: string[], end: string) => ['slots-free', accountIds, end] as const,
   slotsPreview: (accountIds: string[], count: number) =>
     ['slots-preview', accountIds, count] as const,
 }

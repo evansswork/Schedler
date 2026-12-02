@@ -211,6 +211,42 @@ async def reschedule(session: Session, body: RescheduleIn) -> list[PostTarget]:
     return targets
 
 
+class TargetEdit(BaseModel):
+    caption: str | None = None
+    title: str | None = Field(default=None, max_length=100)  # YouTube only; "" clears it
+
+
+async def edit_target(session: Session, target_id: str, body: TargetEdit) -> PostTarget:
+    """Change the caption (and YouTube title) of a post that has not gone out yet."""
+    target = _target(session, target_id)
+    if target.status not in RESCHEDULABLE:
+        raise DomainError(
+            "not_editable",
+            "Post yang lagi diproses atau sudah tayang nggak bisa diedit.",
+            status_code=409,
+        )
+    account = session.get_one(Account, target.account_id)
+    caption = target.caption if body.caption is None else body.caption.strip()
+    if len(caption) > CAPTION_MAX:
+        raise DomainError(
+            "caption_too_long", f"Caption maksimal {CAPTION_MAX:,} karakter.".replace(",", "."), 422
+        )
+    if account.platform is Platform.ig and len(_HASHTAG.findall(caption)) > IG_MAX_HASHTAGS:
+        raise DomainError(
+            "too_many_hashtags", f"Caption Instagram maksimal {IG_MAX_HASHTAGS} hashtag.", 422
+        )
+    if target.status is TargetStatus.sent_to_buffer:
+        # Buffer keeps the old text, so take the post back; the refill job sends the new one.
+        await _on_platform(session, target, lambda p: p.cancel(target))
+        target.status, target.provider_ref = TargetStatus.queued_local, None
+    target.caption = caption
+    if body.title is not None:
+        target.title = body.title.strip() or None
+    session.add(target)
+    session.commit()
+    return target
+
+
 def retry(session: Session, target_id: str) -> PostTarget:
     target = _target(session, target_id)
     if target.status is not TargetStatus.failed:

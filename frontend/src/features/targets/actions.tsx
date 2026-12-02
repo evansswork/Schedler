@@ -17,6 +17,8 @@ import { api, type Target } from '@/lib/api'
 import { formatWIB } from '@/lib/format'
 import { queryKeys } from '@/lib/queryKeys'
 
+import { postsName } from './status'
+
 function useRefreshTargets() {
   const queryClient = useQueryClient()
   return () => queryClient.invalidateQueries({ queryKey: queryKeys.allTargets })
@@ -52,41 +54,52 @@ export function RetryButton({ target, compact = false }: { target: Target; compa
   )
 }
 
-export function CancelButton({ target }: { target: Target }) {
+type DialogProps = {
+  targets: Target[]
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onDone?: () => void
+}
+
+export function CancelDialog({ targets, open, onOpenChange, onDone }: DialogProps) {
   const queryClient = useQueryClient()
   const refresh = useRefreshTargets()
-  const [open, setOpen] = useState(false)
+  const ids = new Set(targets.map((t) => t.id))
   const cancel = useMutation({
-    mutationFn: () => api<Target>(`/targets/${target.id}/cancel`, { method: 'POST' }),
-    onMutate: () => {
-      // Optimistic: drop the row everywhere; a refetch restores it if the server refuses.
-      queryClient.setQueriesData<Target[]>({ queryKey: queryKeys.allTargets }, (old) =>
-        old?.filter((t) => t.id !== target.id),
-      )
-      setOpen(false)
+    mutationFn: async () => {
+      const failed: string[] = []
+      for (const t of targets) {
+        try {
+          await api<Target>(`/targets/${t.id}/cancel`, { method: 'POST' })
+        } catch (err) {
+          failed.push(err instanceof Error ? err.message : String(err))
+        }
+      }
+      if (failed.length) throw new Error(failed[0])
     },
-    onSuccess: () => toast.success(`Post di ${target.account.label} dibatalkan.`),
+    onMutate: () => {
+      // Optimistic: drop the rows everywhere; a refetch restores any the server refused.
+      queryClient.setQueriesData<Target[]>({ queryKey: queryKeys.allTargets }, (old) =>
+        Array.isArray(old) ? old.filter((t) => !ids.has(t.id)) : old,
+      )
+      onOpenChange(false)
+      onDone?.()
+    },
+    onSuccess: () => toast.success(`${capitalize(postsName(targets))} dibatalkan.`),
     onError: (err) => toast.error(err.message),
     onSettled: () => void refresh(),
   })
+  const only = targets.length === 1 ? targets[0] : undefined
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <Button
-        variant="ghost"
-        size="icon-lg"
-        aria-label={`Batalkan post di ${target.account.label}`}
-        title="Batalkan"
-        onClick={() => setOpen(true)}
-      >
-        <X aria-hidden />
-      </Button>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Batalkan post di {target.account.label}?</DialogTitle>
+          <DialogTitle>Batalkan {postsName(targets)}?</DialogTitle>
           <DialogDescription>
-            Jadwal {formatWIB(target.scheduled_at)} dihapus. Post yang sama di akun lain nggak ikut
-            dibatalkan.
+            {only
+              ? `Jadwal ${formatWIB(only.scheduled_at)} dihapus. Post yang sama di akun lain nggak ikut dibatalkan.`
+              : 'Jadwalnya dihapus, termasuk yang sudah ada di Buffer.'}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -101,5 +114,25 @@ export function CancelButton({ target }: { target: Target }) {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+export function CancelButton({ target }: { target: Target }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button
+        variant="ghost"
+        size="icon-lg"
+        aria-label={`Batalkan post di ${target.account.label}`}
+        title="Batalkan"
+        onClick={() => setOpen(true)}
+      >
+        <X aria-hidden />
+      </Button>
+      <CancelDialog targets={[target]} open={open} onOpenChange={setOpen} />
+    </>
   )
 }
