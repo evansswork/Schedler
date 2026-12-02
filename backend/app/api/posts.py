@@ -67,6 +67,7 @@ def list_targets(
     session: Annotated[Session, Depends(get_session)],
     status: Annotated[list[TargetStatus] | None, Query()] = None,
     ids: Annotated[list[str] | None, Query()] = None,
+    post_id: str | None = None,
     start: AwareDatetime | None = None,
     end: AwareDatetime | None = None,
 ) -> list[TargetRead]:
@@ -82,6 +83,8 @@ def list_targets(
         query = query.where(col(PostTarget.status).in_(status))
     if ids is not None:
         query = query.where(col(PostTarget.id).in_(ids))
+    if post_id is not None:
+        query = query.where(PostTarget.post_id == post_id)
     if start is not None:
         query = query.where(col(PostTarget.scheduled_at) >= start)
     if end is not None:

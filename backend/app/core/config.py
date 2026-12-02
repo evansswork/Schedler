@@ -1,12 +1,16 @@
+import logging
+import sqlite3
+from contextlib import closing
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+logger = logging.getLogger(__name__)
 
 _R2_FIELDS = (
     "r2_account_id",
@@ -82,6 +86,49 @@ class Settings(BaseSettings):
         return self
 
 
+# Settings the owner may change in Pengaturan. Stored Fernet-encrypted in the `setting`
+# table as "env.<field>"; a stored value wins over .env. Everything else stays in .env.
+WEB_EDITABLE = (
+    "dry_run",
+    "telegram_bot_token",
+    "telegram_chat_id",
+    "buffer_api_keys",
+    "admin_password_hash",
+)
+WEB_PREFIX = "env."
+
+
+def _web_overrides(base: Settings) -> dict[str, object]:
+    """Read overrides with plain sqlite3: the SQLModel engine itself needs these settings."""
+    prefix = "sqlite:///"
+    if not base.database_url.startswith(prefix):
+        return {}
+    path = base.database_url.removeprefix(prefix)
+    if not Path(path).exists():
+        return {}
+    try:
+        with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as db:
+            rows = db.execute(
+                "SELECT key, value_enc FROM setting WHERE key LIKE ?", (WEB_PREFIX + "%",)
+            ).fetchall()
+    except sqlite3.Error:
+        return {}  # table not migrated yet
+    fernet = Fernet(base.fernet_key)
+    out: dict[str, object] = {}
+    for key, value_enc in rows:
+        field = key.removeprefix(WEB_PREFIX)
+        if field not in WEB_EDITABLE or value_enc is None:
+            continue
+        try:
+            value = fernet.decrypt(value_enc.encode()).decode()
+        except InvalidToken:
+            logger.warning("setting %s could not be decrypted (FERNET_KEY changed?)", key)
+            continue
+        out[field] = value == "true" if field == "dry_run" else value
+    return out
+
+
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    base = Settings()
+    return base.model_copy(update=_web_overrides(base))

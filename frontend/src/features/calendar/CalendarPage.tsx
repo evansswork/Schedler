@@ -16,6 +16,8 @@ import { api, type Target } from '@/lib/api'
 import { formatWIB, toWibInput } from '@/lib/format'
 import { queryKeys } from '@/lib/queryKeys'
 import { useFreeSlots } from '@/features/slots/useFreeSlots'
+import { PostEditDialog } from '@/features/targets/PostEditDialog'
+import { PreviewDialog } from '@/features/targets/PreviewDialog'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 
 import { ChipContent, type SlotGroup } from './ChipContent'
@@ -36,6 +38,7 @@ export function CalendarPage({ accounts, accountId, onAccount, onFillSlot }: Pag
   const phone = useMediaQuery('(max-width: 767px)')
   const [view, setView] = useState<View>('week')
   const [range, setRange] = useState({ start: '', end: '', title: '' })
+  const [opened, setOpened] = useState<{ target: Target; edit: boolean } | null>(null)
   // A drop that also changes Buffer waits for the owner's OK.
   const [pending, setPending] = useState<{ chip: Chip; at: string; revert: () => void } | null>(
     null,
@@ -92,7 +95,10 @@ export function CalendarPage({ accounts, accountId, onAccount, onFillSlot }: Pag
 
   function onEventClick(arg: EventClickArg) {
     const slot = arg.event.extendedProps.slot as SlotGroup | undefined
-    if (slot) onFillSlot(slot)
+    if (slot) return onFillSlot(slot)
+    const chip = arg.event.extendedProps.chip as Chip
+    const target = targets.data?.find((t) => t.id === chip.ids[0])
+    if (target) setOpened({ target, edit: chip.movable })
   }
 
   return (
@@ -120,7 +126,7 @@ export function CalendarPage({ accounts, accountId, onAccount, onFillSlot }: Pag
         </Button>
         <h2
           aria-live="polite"
-          className="order-first min-w-0 basis-full truncate font-medium md:order-none md:flex-1 md:basis-auto"
+          className="font-display order-first min-w-0 basis-full truncate text-lg font-bold tracking-tight md:order-none md:flex-1 md:basis-auto"
         >
           {range.title}
         </h2>
@@ -152,7 +158,7 @@ export function CalendarPage({ accounts, accountId, onAccount, onFillSlot }: Pag
 
       <div
         aria-busy={targets.isFetching}
-        className="schedler-calendar bg-card h-[calc(100svh-13rem)] min-h-[480px] overflow-hidden rounded-xl border lg:h-[calc(100svh-11rem)]"
+        className="schedler-calendar bg-card shadow-card h-[calc(100svh-13rem)] min-h-[480px] overflow-hidden rounded-3xl border lg:h-[calc(100svh-11rem)]"
       >
         <FullCalendar
           key={viewName} // switching views by key keeps the date range logic in one place
@@ -205,6 +211,12 @@ export function CalendarPage({ accounts, accountId, onAccount, onFillSlot }: Pag
           datesSet={onDatesSet}
         />
       </div>
+      {opened?.edit && (
+        <PostEditDialog target={opened.target} open onOpenChange={(o) => !o && setOpened(null)} />
+      )}
+      {opened && !opened.edit && (
+        <PreviewDialog target={opened.target} open onOpenChange={(o) => !o && setOpened(null)} />
+      )}
       <MoveConfirm
         pending={pending}
         onCancel={() => {

@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { LogOut } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { toast } from 'sonner'
 
@@ -9,6 +8,10 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { PAGES, pageHref } from '@/app/route'
 import { useHealth } from '@/features/health/useHealth'
 import { TemplatesCard } from '@/features/templates/TemplatesCard'
+
+import { BufferCard, PasswordCard, TelegramCard } from './ConnectionCards'
+import { PostingModeCard } from './PostingModeCard'
+import { useConfig } from './useConfig'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/queryKeys'
 import { setTheme, useTheme, type Theme } from '@/lib/theme'
@@ -51,6 +54,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 export function SettingsPage({ onLogout }: { onLogout: () => void }) {
   const queryClient = useQueryClient()
   const health = useHealth()
+  const config = useConfig()
   const theme = useTheme()
   const telegramTest = useMutation({
     mutationFn: () => api<undefined>('/settings/telegram/test', { method: 'POST' }),
@@ -104,34 +108,20 @@ export function SettingsPage({ onLogout }: { onLogout: () => void }) {
           </a>
         ))}
       </nav>
+      {config.data && (
+        <>
+          <PostingModeCard config={config.data} />
+          <BufferCard config={config.data} />
+          <TelegramCard
+            config={config.data}
+            onTest={() => telegramTest.mutate()}
+            testing={telegramTest.isPending}
+          />
+        </>
+      )}
       <TemplatesCard />
-      <Section title="Telegram">
-        <Row label="Status">
-          {h.telegram ? 'Aktif' : 'Belum diatur (isi TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID)'}
-        </Row>
-        <Row label="Pesan menunggu dikirim">{h.outbox_waiting}</Row>
-        <Button
-          variant="outline"
-          size="lg"
-          disabled={!h.telegram || telegramTest.isPending}
-          title={h.telegram ? undefined : 'Isi token dan chat id Telegram di .env dulu'}
-          onClick={() => telegramTest.mutate()}
-        >
-          Kirim tes
-        </Button>
-      </Section>
 
       <Section title="Sistem">
-        <Row label="Mode uji">
-          {h.dry_run ? (
-            <span className="text-status-waiting">Aktif: nggak ada yang beneran diposting</span>
-          ) : (
-            'Mati: posting beneran'
-          )}
-        </Row>
-        <p className="text-muted-foreground text-[13px]">
-          Ubah lewat DRY_RUN di .env, lalu restart backend.
-        </p>
         <Row label="Pengunduh (yt-dlp)">
           {h.ytdlp.running}
           {h.ytdlp.installed !== h.ytdlp.running && ` → ${h.ytdlp.installed} setelah restart`}
@@ -197,15 +187,7 @@ export function SettingsPage({ onLogout }: { onLogout: () => void }) {
         </dl>
       </Section>
 
-      <Section title="Akun dashboard">
-        <p className="text-muted-foreground text-[13px]">
-          Ganti password: jalankan <code>python -m app.cli hash-password</code> lalu ganti
-          ADMIN_PASSWORD_HASH di .env.
-        </p>
-        <Button variant="outline" size="lg" onClick={onLogout}>
-          <LogOut aria-hidden /> Keluar
-        </Button>
-      </Section>
+      <PasswordCard onLogout={onLogout} />
     </div>
   )
 }

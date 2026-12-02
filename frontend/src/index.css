@@ -156,7 +156,7 @@
   --fc-border-color: var(--border);
   --fc-page-bg-color: var(--card);
   --fc-neutral-bg-color: var(--muted);
-  --fc-today-bg-color: color-mix(in oklch, var(--primary) 6%, transparent);
+  --fc-today-bg-color: color-mix(in oklch, var(--primary) 9%, transparent);
   --fc-now-indicator-color: var(--status-failed);
   --fc-highlight-color: color-mix(in oklch, var(--primary) 12%, transparent);
   --fc-small-font-size: 12px;
@@ -186,8 +186,15 @@
   border-radius: 6px;
   background: var(--card);
   color: var(--foreground);
-  box-shadow: none;
-  cursor: default;
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease-out,
+    box-shadow 0.15s ease-out;
+}
+.schedler-calendar .fc .schedler-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--glow);
 }
 .schedler-calendar .fc .schedler-chip.fc-event-draggable {
   cursor: grab;

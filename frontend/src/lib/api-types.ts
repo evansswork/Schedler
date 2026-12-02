@@ -473,6 +473,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Config */
+        get: operations["get_config_api_v1_settings_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/dry-run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Dry Run */
+        put: operations["set_dry_run_api_v1_settings_dry_run_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/telegram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Telegram */
+        put: operations["set_telegram_api_v1_settings_telegram_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/buffer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Buffer */
+        put: operations["set_buffer_api_v1_settings_buffer_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Password */
+        put: operations["set_password_api_v1_settings_password_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/summary": {
         parameters: {
             query?: never;
@@ -598,6 +683,17 @@ export interface components {
             /** Avatar */
             avatar: string | null;
         };
+        /** BufferKeyIn */
+        BufferKeyIn: {
+            /** Api Key */
+            api_key: string;
+        };
+        /** BufferSaved */
+        BufferSaved: {
+            /** Channels */
+            channels: number;
+            config: components["schemas"]["ConfigRead"];
+        };
         /**
          * CaptionTemplate
          * @description Saved caption or hashtag block, inserted from the composer and the edit dialog.
@@ -614,6 +710,42 @@ export interface components {
              * Format: date-time
              */
             created_at?: string;
+        };
+        /** ConfigRead */
+        ConfigRead: {
+            /** Dry Run */
+            dry_run: boolean;
+            /**
+             * Dry Run Source
+             * @enum {string}
+             */
+            dry_run_source: "web" | "env" | "none";
+            /** Telegram Token Hint */
+            telegram_token_hint: string | null;
+            /** Telegram Chat Id */
+            telegram_chat_id: string;
+            /**
+             * Telegram Source
+             * @enum {string}
+             */
+            telegram_source: "web" | "env" | "none";
+            /** Buffer Key Hints */
+            buffer_key_hints: string[];
+            /**
+             * Buffer Source
+             * @enum {string}
+             */
+            buffer_source: "web" | "env" | "none";
+            /**
+             * Password Source
+             * @enum {string}
+             */
+            password_source: "web" | "env" | "none";
+        };
+        /** DryRunIn */
+        DryRunIn: {
+            /** Enabled */
+            enabled: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -724,6 +856,13 @@ export interface components {
          * @enum {string}
          */
         Orientation: "vertical" | "horizontal" | "square";
+        /** PasswordIn */
+        PasswordIn: {
+            /** Current */
+            current: string;
+            /** New */
+            new: string;
+        };
         /**
          * Platform
          * @enum {string}
@@ -823,6 +962,19 @@ export interface components {
          * @enum {string}
          */
         TargetStatus: "draft" | "waiting_media" | "queued_local" | "sent_to_buffer" | "publishing" | "published" | "failed" | "cancelled" | "manual_required";
+        /** TelegramIn */
+        TelegramIn: {
+            /** Bot Token */
+            bot_token?: string | null;
+            /** Chat Id */
+            chat_id: string;
+        };
+        /** TelegramSaved */
+        TelegramSaved: {
+            /** Bot */
+            bot: string;
+            config: components["schemas"]["ConfigRead"];
+        };
         /** TemplateIn */
         TemplateIn: {
             /** Name */
@@ -1374,6 +1526,7 @@ export interface operations {
             query?: {
                 status?: components["schemas"]["TargetStatus"][] | null;
                 ids?: string[] | null;
+                post_id?: string | null;
                 start?: string | null;
                 end?: string | null;
             };
@@ -1666,6 +1819,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Message"];
+                };
+            };
+        };
+    };
+    get_config_api_v1_settings_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfigRead"];
+                };
+            };
+        };
+    };
+    set_dry_run_api_v1_settings_dry_run_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DryRunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfigRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_telegram_api_v1_settings_telegram_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelegramIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TelegramSaved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_buffer_api_v1_settings_buffer_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BufferKeyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BufferSaved"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_password_api_v1_settings_password_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

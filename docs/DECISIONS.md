@@ -37,3 +37,9 @@ Short records of decisions already made with the owner. Do not reopen them witho
 **Decision:** An IG account can be linked to a Buffer Instagram channel instead of a Meta token. Linking a Buffer channel moves the account to the `buffer` route; pasting a Meta token moves it back to `ig_direct`. The owner is trying the Buffer route first ("coba dulu").
 **Why:** Faster to set up than a Meta app. ADR-001's direct route stays supported and remains the default for new accounts.
 **Trade-off:** An Instagram channel uses one of Buffer's 3 free channels, so YouTube #2 or TikTok may not fit; Buffer's 10-posts-per-channel queue applies.
+
+## ADR-010: Some settings are edited on the web (2026-12-02)
+**Decision:** Pengaturan edits mode uji (`DRY_RUN`), the Buffer API key, the Telegram bot token and chat ID, and the dashboard password. They are stored Fernet-encrypted in the `setting` table as `env.<field>` and override `.env`; `get_settings()` overlays them and is reloaded on save. Keys are checked before saving (Buffer channels query, Telegram `getMe`) and never sent back to the browser (only the last 4 characters). `SECRET_KEY`, `FERNET_KEY`, database, storage and domain stay in `.env`, because the server needs them to start. Going live re-queues posts that test mode only pretended to send (`fake-…` refs).
+**Why:** The owner asked to stop editing `.env` by hand ("gak usah ngatur dari code lagi"); this reverses the "secrets stay in .env" deferral from the Phase 3–5 plan.
+**Trade-off:** Anyone logged into the dashboard can switch to real posting or replace keys; the dashboard password is the only guard. Changing `FERNET_KEY` makes the stored values unreadable (they are skipped and `.env` applies again).
+

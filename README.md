@@ -80,7 +80,7 @@ Schedler posts Reels through Meta's *Instagram API with Instagram Login*, for ac
 6. In Schedler, open **Akun & slot**, click **Tempel token** on IG #1 and paste it. The card shows `@username` and "Terhubung" when it works.
 7. Repeat steps 4 to 6 for IG #2.
 
-Posting for real: set `DRY_RUN=false` in `.env` and restart the backend. Each Reel's container is created 5 minutes before its time and published on the minute. A failed post is retried after 2 and 5 minutes; after the 3rd failure it shows in **Perlu perhatian**. Keep the Mac awake and the backend running: posts missed by more than 6 hours (server off) are not published late.
+Posting for real: **Pengaturan → Mulai posting beneran** (or `DRY_RUN=false` in `.env`). Each Reel's container is created 5 minutes before its time and published on the minute. A failed post is retried after 2 and 5 minutes; after the 3rd failure it shows in **Perlu perhatian**. Keep the Mac awake and the backend running: posts missed by more than 6 hours (server off) are not published late.
 
 **Slots:** every account starts with 19.30, 20.30, 21.30, 22.30 and 23.30 WIB, every day. Change them in **Akun & slot**. "Slot berikutnya (otomatis)" in the composer spreads the videos over each account's next free slots.
 

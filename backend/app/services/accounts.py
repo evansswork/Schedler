@@ -229,7 +229,7 @@ def _keys() -> list[str]:
     if not keys:
         raise DomainError(
             "buffer_not_configured",
-            "Isi BUFFER_API_KEYS di .env dulu, lalu restart backend.",
+            "Tempel API key Buffer di Pengaturan dulu.",
             status_code=409,
         )
     return keys

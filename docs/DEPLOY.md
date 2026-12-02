@@ -50,7 +50,7 @@ PUBLIC_MEDIA_BASE_URL=https://SUBDOMAIN.duckdns.org/m
 DRY_RUN=false                      # only when you want real posting
 ```
 
-Keep `SECRET_KEY`, `ADMIN_PASSWORD_HASH`, `BUFFER_API_KEYS`, `TELEGRAM_*` and **`FERNET_KEY`** unchanged: the Instagram tokens in the database can only be read with the same `FERNET_KEY`. Keep the `R2_*` lines too (see step 6).
+Mode uji, the Buffer key, Telegram and the password can also be set later in **Pengaturan** (stored encrypted in the database, ADR-010). Keep `SECRET_KEY`, `ADMIN_PASSWORD_HASH`, `BUFFER_API_KEYS`, `TELEGRAM_*` and **`FERNET_KEY`** unchanged: the Instagram tokens in the database can only be read with the same `FERNET_KEY`. Keep the `R2_*` lines too (see step 6).
 
 ## 5. First start (empty database)
 
