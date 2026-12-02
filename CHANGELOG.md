@@ -5,6 +5,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## Unreleased
 
 ### Fixed
+- Posts sent through Buffer show "Tayang" within about 2 minutes (refill and status check every minute, first check 1 min after due, then every 3 min)
 - TikTok downloads from the VPS: "IP address is blocked" is now treated as a temporary limit and retried (20 s, 1 min, 2 min) instead of failing as "pengunduh bermasalah"
 
 ### Added

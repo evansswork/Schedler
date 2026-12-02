@@ -44,8 +44,8 @@ def create_scheduler() -> AsyncIOScheduler:
         next_run_time=datetime.now(UTC),
     )
     for func, job_id, seconds in (
-        (buffer_refill_job, "buffer_refill", 120),
-        (buffer_sync_job, "buffer_sync", 300),
+        (buffer_refill_job, "buffer_refill", 60),
+        (buffer_sync_job, "buffer_sync", 60),
         (send_notifications_job, "send_notifications", 15),
         (cleanup_media_job, "cleanup_media", 3600),
     ):

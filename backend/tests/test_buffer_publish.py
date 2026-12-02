@@ -154,20 +154,20 @@ async def test_refill_keeps_10_per_channel_and_tops_up_as_posts_publish(
 
 
 @pytest.mark.usefixtures("live")
-async def test_sync_waits_for_due_time_and_rechecks_every_10_minutes(
+async def test_sync_waits_for_due_time_and_rechecks_every_3_minutes(
     session: Session, buffer: FakeBuffer, media: MediaAsset
 ) -> None:
     (target,) = queue(session, media, linked(session), 1)
     await at(T - timedelta(hours=1), buffer_refill)
 
-    await at(T + timedelta(minutes=1), buffer_sync)
-    assert buffer.calls["get"] == 0  # not due + 2 minutes yet
-    await at(T + timedelta(minutes=3), buffer_sync)  # still "buffer"
-    await at(T + timedelta(minutes=8), buffer_sync)
-    assert buffer.calls["get"] == 1  # next look only after 10 minutes
+    await at(T + timedelta(seconds=30), buffer_sync)
+    assert buffer.calls["get"] == 0  # not due + 1 minute yet
+    await at(T + timedelta(minutes=2), buffer_sync)  # still "buffer"
+    await at(T + timedelta(minutes=4), buffer_sync)
+    assert buffer.calls["get"] == 1  # next look only after 3 minutes
 
     buffer.status = "sent"
-    assert await at(T + timedelta(minutes=14), buffer_sync) == 1
+    assert await at(T + timedelta(minutes=5, seconds=30), buffer_sync) == 1
     session.refresh(target)
     assert target.status is TargetStatus.published
     assert target.published_url == "https://youtube.com/shorts/x"
