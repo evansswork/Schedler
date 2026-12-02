@@ -20,8 +20,8 @@ from app.services.publishing import advance
 logger = logging.getLogger(__name__)
 
 CHANNEL_LIMIT = 10  # Buffer free plan: scheduled posts per channel at a time
-SYNC_AFTER = timedelta(minutes=2)
-RECHECK = timedelta(minutes=10)
+SYNC_AFTER = timedelta(minutes=1)  # Buffer sent a "now" post ~80 s after its due time
+RECHECK = timedelta(minutes=3)
 
 
 def _ready(now: datetime) -> ColumnElement[bool]:

@@ -96,8 +96,8 @@ waiting_media / queued_local / failed ──user cancel──▶ cancelled  (pub
 |---|---|---|
 | `process_media` | 30 s | Picks `pending` media: download (yt-dlp), probe, normalize, store, set `public_url`, mark `ready`; moves its targets to `queued_local` |
 | `publish_ig_due` | 1 min | One step per IG target with `scheduled_at <= now + 5 min` (and `next_attempt_at` passed): `submit` creates the REELS container (`provider_ref`); `sync` polls `status_code` and, once `FINISHED` and due, checks quota → `media_publish` → permalink. A container already `PUBLISHED` (crash recovery) is just marked published |
-| `buffer_refill` | 2 min | Per Buffer account: count our own `sent_to_buffer` targets (no API call). If < 10, send the earliest `queued_local` targets with `dueAt = scheduled_at` (now + 2 min if already past). Skipped while the API budget is low |
-| `buffer_sync` | 5 min | Only `sent_to_buffer` targets 2 min past due: `post(id)` → `sent` = `published` (+ URL); still waiting = look again in 10 min; `error` = delete the Buffer post, then retry/failed like IG |
+| `buffer_refill` | 1 min | Per Buffer account: count our own `sent_to_buffer` targets (no API call). If < 10, send the earliest `queued_local` targets with `dueAt = scheduled_at` (now + 2 min if already past). Skipped while the API budget is low |
+| `buffer_sync` | 1 min | Only `sent_to_buffer` targets 1 min past due: `post(id)` → `sent` = `published` (+ URL); still waiting = look again in 3 min; `error` = delete the Buffer post, then retry/failed like IG |
 | `cleanup_media` | 1 h | Delete files whose targets are all published/failed/cancelled for 24 h (never while a target waits, is in Buffer or is `manual_required`; unscheduled uploads after 3 days); mark `deleted` |
 | `refresh_ig_tokens` | daily | Refresh IG long-lived tokens expiring in < 15 days; warn on Telegram if refresh fails |
 | `update_ytdlp` | daily 04:00 WIB | `pip install -U yt-dlp`. The running process keeps the old version, so in production the app exits cleanly and Docker restarts it; locally it reports that a restart is needed |
