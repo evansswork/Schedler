@@ -1,4 +1,4 @@
-import type { DatesSetArg, EventContentArg, EventDropArg } from '@fullcalendar/core'
+import type { DatesSetArg, EventClickArg, EventDropArg } from '@fullcalendar/core'
 import idLocale from '@fullcalendar/core/locales/id'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import interactionPlugin from '@fullcalendar/interaction'
@@ -9,46 +9,28 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 
-import { PlatformDot } from '@/components/PlatformDot'
+import { AccountFilter, type PageFilter } from '@/components/AccountFilter'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { api, type Target } from '@/lib/api'
 import { formatWIB, toWibInput } from '@/lib/format'
 import { queryKeys } from '@/lib/queryKeys'
+import { useFreeSlots } from '@/features/slots/useFreeSlots'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 
-import { toChips, wallToUtcIso, type Chip } from './logic'
+import { ChipContent, type SlotGroup } from './ChipContent'
+import { slotGroups, toChips, wallToUtcIso, type Chip } from './logic'
 import { MoveConfirm } from './MoveConfirm'
 
 type View = 'week' | 'month'
-const HALF_HOUR = 30 * 60_000
-
-/** Chips span one 30-minute row; works on the WIB wall-time strings the calendar uses. */
-const plusHalfHour = (wall: string) =>
-  new Date(Date.parse(`${wall}:00Z`) + HALF_HOUR).toISOString().slice(0, 16)
+const HOUR = 60 * 60_000
 const BUSY = new Set(['waiting_media', 'publishing'])
 
-function ChipContent({ event, timeText }: EventContentArg) {
-  const chip = event.extendedProps.chip as Chip
-  return (
-    <div
-      className="flex h-full min-w-0 items-center gap-1.5 overflow-hidden px-1.5 text-[12px] leading-none"
-      title={`${chip.labels.join(', ')} · ${chip.caption || 'Tanpa caption'}`}
-    >
-      <span className="flex shrink-0 -space-x-0.5">
-        {chip.platforms.map((p) => (
-          <PlatformDot key={p} platform={p} />
-        ))}
-      </span>
-      <span className="shrink-0 tabular-nums">{timeText.replace(':', '.')}</span>
-      <span className="text-muted-foreground truncate">
-        {chip.caption.slice(0, 30) || 'Tanpa caption'}
-      </span>
-    </div>
-  )
-}
+/** Chips span two 30-minute rows (room for a thumbnail); works on WIB wall-time strings. */
+const plusHour = (wall: string) =>
+  new Date(Date.parse(`${wall}:00Z`) + HOUR).toISOString().slice(0, 16)
 
-export function CalendarPage() {
+export function CalendarPage({ accounts, accountId, onAccount, onFillSlot }: PageFilter) {
   const queryClient = useQueryClient()
   const calendar = useRef<FullCalendar>(null)
   const phone = useMediaQuery('(max-width: 767px)')
@@ -98,10 +80,24 @@ export function CalendarPage() {
     else move.mutate(drop)
   }
 
-  const chips = toChips(targets.data ?? [])
+  const chips = toChips(
+    (targets.data ?? []).filter((t) => !accountId || t.account.id === accountId),
+  )
+  // "+" in empty slots of the week (connected accounts, or only the filtered one).
+  const slotAccounts = accountId
+    ? [accountId]
+    : accounts.filter((a) => a.connected).map((a) => a.id)
+  const free = useFreeSlots(slotAccounts, range.end, view === 'week')
+  const slots = view === 'week' ? slotGroups(free.data ?? {}) : []
+
+  function onEventClick(arg: EventClickArg) {
+    const slot = arg.event.extendedProps.slot as SlotGroup | undefined
+    if (slot) onFillSlot(slot)
+  }
 
   return (
     <div className="space-y-4">
+      <AccountFilter accounts={accounts} value={accountId} onChange={onAccount} />
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="lg" onClick={() => cal()?.today()}>
           Hari ini
@@ -181,14 +177,29 @@ export function CalendarPage() {
           nowIndicator
           dayMaxEvents={4}
           eventDurationEditable={false}
-          events={chips.map((chip) => ({
-            id: chip.key,
-            start: chip.start,
-            end: plusHalfHour(chip.start),
-            startEditable: chip.movable,
-            classNames: ['schedler-chip', `tone-${chip.status}`],
-            extendedProps: { chip },
-          }))}
+          events={[
+            ...chips.map((chip) => ({
+              id: chip.key,
+              start: chip.start,
+              end: plusHour(chip.start),
+              startEditable: chip.movable,
+              classNames: ['schedler-chip', `tone-${chip.status}`],
+              extendedProps: { chip },
+            })),
+            ...slots.map((slot) => {
+              const start = toWibInput(new Date(slot.at))
+              return {
+                id: `slot-${slot.at}`,
+                start,
+                end: plusHour(start),
+                startEditable: false,
+                classNames: ['schedler-slot'],
+                extendedProps: { slot },
+              }
+            }),
+          ]}
+          eventClick={onEventClick}
+          eventInteractive
           eventContent={(arg) => <ChipContent {...arg} />}
           eventDrop={onDrop}
           datesSet={onDatesSet}

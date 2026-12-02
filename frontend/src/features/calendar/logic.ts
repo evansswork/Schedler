@@ -13,6 +13,7 @@ export type Chip = {
   status: TargetStatus
   movable: boolean
   inBuffer: boolean // moving it also edits the post in Buffer
+  thumb: string | null
 }
 
 const MOVABLE: readonly TargetStatus[] = ['waiting_media', 'queued_local', 'sent_to_buffer']
@@ -48,6 +49,7 @@ export function toChips(targets: Target[]): Chip[] {
       status: URGENCY.find((s) => group.some((t) => t.status === s)) ?? first.status,
       movable: group.every((t) => MOVABLE.includes(t.status)),
       inBuffer: group.some((t) => t.status === 'sent_to_buffer'),
+      thumb: first.media.public_url ?? null,
     }
   })
 }
@@ -55,4 +57,12 @@ export function toChips(targets: Target[]): Chip[] {
 /** Calendar dates are WIB wall time on a UTC calendar; this gives the real UTC ISO string. */
 export function wallToUtcIso(d: Date): string {
   return fromWibInput(d.toISOString().slice(0, 16))
+}
+
+/** Empty slots of several accounts merged per time: one "+" per time in the calendar. */
+export function slotGroups(free: Record<string, string[]>): { at: string; accountIds: string[] }[] {
+  const byTime = new Map<string, string[]>()
+  for (const [accountId, times] of Object.entries(free))
+    for (const at of times) byTime.set(at, [...(byTime.get(at) ?? []), accountId])
+  return [...byTime].map(([at, accountIds]) => ({ at, accountIds }))
 }

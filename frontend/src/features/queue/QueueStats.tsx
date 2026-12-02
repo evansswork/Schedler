@@ -64,10 +64,14 @@ function Stat({ icon: Icon, tone, label, short, value, note, active, onClick }: 
 }
 
 /** Three numbers above Antrian; each one opens its tab. */
-export function QueueStats({ tab, onPick }: { tab: Tab; onPick: (tab: Tab) => void }) {
-  const scheduled = useTab('scheduled').data
-  const published = useTab('published').data
-  const failed = useTab('failed').data
+type Props = { tab: Tab; onPick: (tab: Tab) => void; accountId: string | null }
+
+export function QueueStats({ tab, onPick, accountId }: Props) {
+  const mine = <T extends { account: { id: string } }>(list?: T[]) =>
+    accountId ? list?.filter((t) => t.account.id === accountId) : list
+  const scheduled = mine(useTab('scheduled').data)
+  const published = mine(useTab('published').data)
+  const failed = mine(useTab('failed').data)
   const waiting = scheduled?.filter(heldForBuffer).length ?? 0
   const next = scheduled?.[0]
   const today = published?.filter((t) => isTodayWIB(t.scheduled_at)).length

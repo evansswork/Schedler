@@ -37,9 +37,8 @@ def slot_times(
     return out
 
 
-def next_free_slots(session: Session, account: Account, count: int) -> list[datetime]:
-    after = utcnow() + MIN_LEAD
-    taken = set(
+def _taken(session: Session, account: Account, after: datetime) -> set[datetime]:
+    return set(
         session.exec(
             select(PostTarget.scheduled_at).where(
                 PostTarget.account_id == account.id,
@@ -48,7 +47,21 @@ def next_free_slots(session: Session, account: Account, count: int) -> list[date
             )
         )
     )
-    slots = slot_times(account, after, count, taken)
+
+
+def free_slots_until(session: Session, account: Account, until: datetime) -> list[datetime]:
+    """Every empty slot from now until `until` (shown as "Slot kosong" in Antrian and Kalender)."""
+    after = utcnow() + MIN_LEAD
+    days = max(0, (until - after).days) + 2
+    candidates = slot_times(
+        account, after, len(account.slots) * days, _taken(session, account, after)
+    )
+    return [at for at in candidates if at < until]
+
+
+def next_free_slots(session: Session, account: Account, count: int) -> list[datetime]:
+    after = utcnow() + MIN_LEAD
+    slots = slot_times(account, after, count, _taken(session, account, after))
     if len(slots) < count:
         raise DomainError(
             "no_slots",

@@ -1,12 +1,14 @@
-import { ExternalLink, Film, Play } from 'lucide-react'
+import { CalendarClock, ExternalLink, Film, Play } from 'lucide-react'
+import { useState } from 'react'
 
-import { PlatformDot } from '@/components/PlatformDot'
+import { AccountAvatar } from '@/components/AccountAvatar'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { CancelButton, RetryButton } from '@/features/targets/actions'
-import { RescheduleButton } from '@/features/targets/RescheduleButton'
-import { CANCELLABLE, RESCHEDULABLE } from '@/features/targets/status'
+import { RetryButton } from '@/features/targets/actions'
+import { RescheduleDialog } from '@/features/targets/RescheduleDialog'
+import { RESCHEDULABLE } from '@/features/targets/status'
+import { TargetMenu } from '@/features/targets/TargetMenu'
 import type { Target } from '@/lib/api'
 import { formatWIB, timeWIB } from '@/lib/format'
 
@@ -45,10 +47,24 @@ function Thumb({ t }: { t: Target }) {
   return <Skeleton className={box} />
 }
 
+type Props = { t: Target; selected?: boolean; onSelect?: (selected: boolean) => void }
+
 /** One post in Antrian, inside its day group: time first, then account, status and caption. */
-export function TargetRow({ t }: { t: Target }) {
+export function TargetRow({ t, selected = false, onSelect }: Props) {
+  const [moving, setMoving] = useState(false)
   return (
-    <li className="hover:bg-accent/50 flex gap-3 px-3 py-3 transition-colors sm:px-4">
+    <li
+      className={`hover:bg-accent/50 flex gap-3 px-3 py-3 transition-colors sm:px-4 ${selected ? 'bg-primary/5' : ''}`}
+    >
+      {onSelect && (
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={(e) => onSelect(e.target.checked)}
+          aria-label={`Pilih post ${timeWIB(t.scheduled_at)} di ${t.account.label}`}
+          className="accent-primary mt-2.5 size-4 shrink-0 cursor-pointer"
+        />
+      )}
       <Thumb t={t} />
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -60,7 +76,7 @@ export function TargetRow({ t }: { t: Target }) {
             {timeWIB(t.scheduled_at)}
           </time>
           <span className="inline-flex items-center gap-1.5 text-[13px] font-medium">
-            <PlatformDot platform={t.account.platform} />
+            <AccountAvatar account={t.account} className="size-6" />
             {t.account.label}
           </span>
           <StatusBadge status={t.status} route={t.account.route} />
@@ -71,7 +87,22 @@ export function TargetRow({ t }: { t: Target }) {
         {t.last_error_human && <p className="text-destructive text-[13px]">{t.last_error_human}</p>}
       </div>
       <div className="flex shrink-0 items-start gap-0.5">
-        {RESCHEDULABLE.includes(t.status) && <RescheduleButton target={t} />}
+        {RESCHEDULABLE.includes(t.status) && (
+          <>
+            <Button
+              variant="ghost"
+              size="lg"
+              className="size-9 px-0 md:w-auto md:px-2.5"
+              aria-label={`Ubah jadwal post di ${t.account.label}`}
+              title="Ubah jadwal"
+              onClick={() => setMoving(true)}
+            >
+              <CalendarClock aria-hidden />
+              <span className="hidden md:inline">Ubah jadwal</span>
+            </Button>
+            <RescheduleDialog targets={[t]} open={moving} onOpenChange={setMoving} />
+          </>
+        )}
         {t.status === 'failed' && <RetryButton target={t} compact />}
         {t.published_url && (
           <Button asChild variant="ghost" size="icon-lg">
@@ -80,7 +111,7 @@ export function TargetRow({ t }: { t: Target }) {
             </a>
           </Button>
         )}
-        {CANCELLABLE.includes(t.status) && <CancelButton target={t} />}
+        <TargetMenu target={t} />
       </div>
     </li>
   )

@@ -42,6 +42,7 @@ class Channel:
     service: str
     name: str
     is_disconnected: bool
+    avatar: str | None = None
 
 
 @dataclass(frozen=True)
@@ -199,7 +200,7 @@ class BufferClient:
         for org in data["account"]["organizations"]:
             res = await self._gql(
                 "query($org: OrganizationId!) { channels(input: {organizationId: $org}) "
-                "{ id name displayName service isDisconnected } }",
+                "{ id name displayName service isDisconnected avatar } }",
                 {"org": org["id"]},
             )
             out += [
@@ -210,6 +211,7 @@ class BufferClient:
                     service=str(c["service"]).lower(),
                     name=c.get("displayName") or c["name"],
                     is_disconnected=bool(c.get("isDisconnected")),
+                    avatar=c.get("avatar") or None,
                 )
                 for c in res["channels"]
             ]

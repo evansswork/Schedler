@@ -58,6 +58,7 @@ def test_connect_channel(auth_client: TestClient, session: Session, http: respx.
     )
     assert res.status_code == 200, res.text
     assert res.json()["connected"] is True
+    assert res.json()["avatar_url"] == "https://yt3.ggpht.com/owner-ai"
     assert res.json()["handle"] == "Owner AI"
     session.refresh(account)
     assert (account.buffer_channel_id, account.buffer_key_ref) == ("ch-yt1", "0")

@@ -24,6 +24,7 @@ class AccountRead(SQLModel):
     platform: Platform
     label: str
     handle: str
+    avatar_url: str | None
     route: Route
     active: bool
     connected: bool
@@ -61,6 +62,7 @@ class BufferChannelRead(BaseModel):
     service: str
     name: str
     is_disconnected: bool
+    avatar: str | None
 
 
 @router.patch("/{account_id}")

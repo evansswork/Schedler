@@ -21,6 +21,13 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Jobs: delete video files 24 h after their posts settle; update yt-dlp daily at 04.00 WIB
 - Production (Phase 5): Docker image (non-root, SPA served by FastAPI), compose stack with Caddy HTTPS and `/m` media, nightly SQLite backups (7 kept), VPS guide `docs/DEPLOY.md`, GitHub Actions CI
 
+- Buffer-style queue: empty slots shown between posts for the selected account ("Isi slot" opens the composer on that slot), "+" on empty slots in the week calendar
+- Account filter: click an account in the sidebar (or the chips on phones) to see only its posts in Kalender and Antrian
+- Account photos from Buffer channels (initials otherwise)
+- Post menu ⋯: Edit caption / YouTube title (`PATCH /targets/{id}`; posts already in Buffer are re-sent), Posting sekarang, Batalkan
+- Select several posts to move or cancel them at once
+- Calendar week chips show the video thumbnail and two lines of caption
+- `GET /slots/free`: empty slots per account until a date (max 31 days)
 - Antrian: "Ubah jadwal" per post (pick a time or one of the next free slots), posts grouped by day, summary numbers on top
 
 ### Changed

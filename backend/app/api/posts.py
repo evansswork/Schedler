@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
@@ -7,19 +7,21 @@ from sqlmodel import Session, SQLModel, col, select
 
 from app.api.accounts import AccountRead
 from app.api.media import MediaRead
-from app.core.db import get_session
+from app.core.db import get_session, utcnow
 from app.models import Account, MediaAsset, Post, PostTarget, TargetStatus, YtKind
 from app.services.accounts import get_account
 from app.services.posts import (
     PostBatchIn,
     RescheduleIn,
+    TargetEdit,
     cancel,
     create_batch,
+    edit_target,
     mark_published,
     reschedule,
     retry,
 )
-from app.services.slots import next_free_slots
+from app.services.slots import free_slots_until, next_free_slots
 
 router = APIRouter()
 
@@ -95,6 +97,14 @@ async def reschedule_targets(
     return list_targets(session, ids=[t.id for t in targets])
 
 
+@router.patch("/targets/{target_id}")
+async def patch_target(
+    target_id: str, body: TargetEdit, session: Annotated[Session, Depends(get_session)]
+) -> TargetRead:
+    await edit_target(session, target_id, body)
+    return list_targets(session, ids=[target_id])[0]
+
+
 @router.post("/targets/{target_id}/retry")
 def retry_target(target_id: str, session: Annotated[Session, Depends(get_session)]) -> TargetRead:
     retry(session, target_id)
@@ -125,3 +135,14 @@ def preview_slots(
 ) -> dict[str, list[datetime]]:
     """Where `count` videos would land per account in "Slot berikutnya" mode."""
     return {a: next_free_slots(session, get_account(session, a), count) for a in account_ids}
+
+
+@router.get("/slots/free")
+def free_slots(
+    session: Annotated[Session, Depends(get_session)],
+    account_ids: Annotated[list[str], Query()],
+    end: AwareDatetime,
+) -> dict[str, list[datetime]]:
+    """Empty slots from now until `end` per account (max 31 days ahead)."""
+    end = min(end, utcnow() + timedelta(days=31))
+    return {a: free_slots_until(session, get_account(session, a), end) for a in account_ids}

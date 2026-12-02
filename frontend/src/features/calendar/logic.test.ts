@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Target } from '@/lib/api'
 
-import { toChips, wallToUtcIso } from './logic'
+import { slotGroups, toChips, wallToUtcIso } from './logic'
 
 function target(over: Partial<Target> & { platform?: 'ig' | 'youtube' }): Target {
   const { platform = 'ig', ...rest } = over
@@ -62,5 +62,19 @@ describe('toChips', () => {
 describe('wallToUtcIso', () => {
   it('turns a WIB wall time on the UTC calendar into real UTC', () => {
     expect(wallToUtcIso(new Date('2026-11-24T20:30:00Z'))).toBe('2026-11-24T13:30:00.000Z')
+  })
+})
+
+describe('slotGroups', () => {
+  it('merges accounts that share an empty slot time', () => {
+    expect(
+      slotGroups({
+        ig: ['2026-12-02T12:30:00Z', '2026-12-02T13:30:00Z'],
+        yt: ['2026-12-02T12:30:00Z'],
+      }),
+    ).toEqual([
+      { at: '2026-12-02T12:30:00Z', accountIds: ['ig', 'yt'] },
+      { at: '2026-12-02T13:30:00Z', accountIds: ['ig'] },
+    ])
   })
 })

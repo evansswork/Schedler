@@ -3,14 +3,14 @@ import { LogOut, Plus, Settings } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
 import { Logo } from '@/components/Logo'
-import { PlatformDot } from '@/components/PlatformDot'
+import { AccountAvatar } from '@/components/AccountAvatar'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AccountsPage } from '@/features/accounts/AccountsPage'
 import { AttentionPage } from '@/features/attention/AttentionPage'
 import { useAttention } from '@/features/attention/useAttention'
 import { CalendarPage } from '@/features/calendar/CalendarPage'
-import { ComposerPanel } from '@/features/composer/ComposerPanel'
+import { ComposerPanel, type ComposerPreset } from '@/features/composer/ComposerPanel'
 import { HealthPill } from '@/features/health/HealthPill'
 import { useHealth } from '@/features/health/useHealth'
 import { QueuePage } from '@/features/queue/QueuePage'
@@ -26,13 +26,29 @@ export function AppShell({ me }: { me: Me }) {
   const queryClient = useQueryClient()
   const page = usePage()
   const [composerOpen, setComposerOpen] = useState(false)
+  const [preset, setPreset] = useState<ComposerPreset | null>(null)
+  // Clicking an account (sidebar or chips) shows only its posts and empty slots.
+  const [accountId, setAccountId] = useState<string | null>(null)
   const attention = useAttention()
   const accounts = attention.accounts
   const logout = useMutation({
     mutationFn: () => api<undefined>('/auth/logout', { method: 'POST' }),
     onSuccess: () => queryClient.clear(),
   })
-  const openComposer = useCallback(() => setComposerOpen(true), [])
+  const openComposer = useCallback(() => {
+    setPreset(null)
+    setComposerOpen(true)
+  }, [])
+  const fillSlot = useCallback((p: ComposerPreset) => {
+    setPreset(p)
+    setComposerOpen(true)
+  }, [])
+  const filter = {
+    accounts: accounts.data ?? [],
+    accountId,
+    onAccount: setAccountId,
+    onFillSlot: fillSlot,
+  }
   const health = useHealth()
   const meters = new Map(health.data?.accounts.map((a) => [a.id, a]))
 
@@ -89,27 +105,29 @@ export function AppShell({ me }: { me: Me }) {
                 <Skeleton className="h-4 w-20" />
               </div>
             ) : (
-              <ul className="space-y-1">
+              <ul className="space-y-0.5">
                 {accounts.data?.map((a) => {
                   const m = meters.get(a.id)
                   return (
-                    <li key={a.id} className="flex h-7 items-center gap-2">
-                      <PlatformDot platform={a.platform} /> {a.label}
-                      <span
-                        className={cn(
-                          'text-muted-foreground ml-auto text-[12px] tabular-nums',
-                          m && m.connected && m.used >= m.limit * 0.8 && 'text-status-waiting',
-                        )}
-                        title={
-                          m?.connected
-                            ? a.route === 'ig_direct'
-                              ? 'Post 24 jam terakhir / kuota IG'
-                              : 'Post di antrian Buffer / batas'
-                            : undefined
-                        }
+                    <li key={a.id}>
+                      <button
+                        type="button"
+                        aria-pressed={accountId === a.id}
+                        onClick={() => setAccountId(accountId === a.id ? null : a.id)}
+                        title={`Tampilkan post ${a.label} saja`}
+                        className="hover:bg-accent aria-pressed:bg-primary/10 aria-pressed:text-primary -mx-2 flex h-9 w-[calc(100%+1rem)] items-center gap-2 rounded-md px-2 text-left transition-colors"
                       >
-                        {!a.connected ? 'belum terhubung' : m ? `${m.used}/${m.limit}` : ''}
-                      </span>
+                        <AccountAvatar account={a} className="size-6" />
+                        <span className="truncate">{a.label}</span>
+                        <span
+                          className={cn(
+                            'text-muted-foreground ml-auto shrink-0 text-[12px] tabular-nums',
+                            m && m.connected && m.used >= m.limit * 0.8 && 'text-status-waiting',
+                          )}
+                        >
+                          {!a.connected ? 'belum terhubung' : m ? `${m.used}/${m.limit}` : ''}
+                        </span>
+                      </button>
                     </li>
                   )
                 })}
@@ -147,8 +165,8 @@ export function AppShell({ me }: { me: Me }) {
             </div>
           </header>
           <main className="p-4 lg:p-6">
-            {page === 'kalender' && <CalendarPage />}
-            {page === 'antrian' && <QueuePage onCreate={openComposer} />}
+            {page === 'kalender' && <CalendarPage {...filter} />}
+            {page === 'antrian' && <QueuePage onCreate={openComposer} {...filter} />}
             {page === 'perhatian' && <AttentionPage />}
             {page === 'akun' && <AccountsPage />}
             {page === 'pengaturan' && <SettingsPage onLogout={() => logout.mutate()} />}
@@ -159,6 +177,7 @@ export function AppShell({ me }: { me: Me }) {
       <TabBar page={page} attention={attention.count} onCreate={openComposer} />
 
       <ComposerPanel
+        preset={preset}
         open={composerOpen}
         onOpenChange={setComposerOpen}
         accounts={accounts.data ?? []}

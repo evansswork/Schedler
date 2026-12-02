@@ -96,6 +96,7 @@ class Account(SQLModel, table=True):
     platform: Platform
     label: str
     handle: str = ""
+    avatar_url: str | None = None  # from Buffer; IG direct shows initials
     route: Route
     ig_user_id: str | None = None
     buffer_channel_id: str | None = None
