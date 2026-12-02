@@ -67,7 +67,7 @@ Sections, top to bottom:
    - Upload mode: drag-and-drop zone, multiple files.
 2. **Akun tujuan**: checkbox chips per account (remember the last selection). Incompatible accounts show a warning tooltip.
 3. **Caption**: a default caption (prefilled from TikTok) + tabs per platform (`Semua | Instagram | YouTube | TikTok`) to override. The YouTube tab has **Judul** (max 100 characters, counter) + **Deskripsi**. Hashtag counter for IG (max 30).
-4. **Jadwal**: segmented `Slot berikutnya (otomatis) | Pilih waktu`. For a batch: "10 video akan disebar ke slot kosong mulai Senin 11:00" with a preview list.
+4. **Kapan diposting?**: three cards `Sekarang` (default: due in 2 minutes, 1 minute apart) `| Slot berikutnya | Pilih waktu`; the main button reads "Posting sekarang" or "Jadwalkan". For a batch: "10 video akan disebar ke slot kosong mulai Senin 11:00" with a preview list.
 5. **Preview**: platform-styled previews (phone frame) for the selected tab: IG Reel, YT Shorts or YT video, TikTok.
 6. **Footer**: `Simpan draft` (secondary) · `Jadwalkan` (primary, Cmd/Ctrl+Enter).
 

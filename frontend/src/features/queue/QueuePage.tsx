@@ -32,9 +32,9 @@ export function QueuePage({ onCreate, accounts, accountId, onAccount, onFillSlot
   const [slotsEnd] = useState(() => hoursAhead(SLOT_DAYS))
   const [view, setViewState] = useState<QueueView>(() => {
     try {
-      return localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list'
+      return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'
     } catch {
-      return 'list'
+      return 'grid'
     }
   })
   const setView = (v: QueueView) => {

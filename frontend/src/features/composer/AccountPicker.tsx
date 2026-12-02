@@ -19,10 +19,13 @@ export function AccountPicker({ accounts, selected, onChange, warnings }: Props)
   return (
     <section aria-labelledby="accounts-title" className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 id="accounts-title" className="font-medium">
+        <h3 id="accounts-title" className="font-display flex items-center text-[15px] font-bold">
+          <span className="bg-sunset font-display mr-2 inline-flex size-6 items-center justify-center rounded-full text-[12px] font-bold text-white">
+            2
+          </span>
           Akun tujuan
         </h3>
-        {accounts.length > 1 && (
+        {connected.length > 0 && (
           <button
             type="button"
             className="text-primary text-[13px] font-medium hover:underline"

@@ -7,6 +7,7 @@ import {
   defaultTitle,
   hashtagCount,
   nextTimes,
+  nowTimes,
   parseLinks,
   submitError,
   type ComposerValues,
@@ -94,5 +95,12 @@ describe('per-platform captions', () => {
 
   it('counts hashtags', () => {
     expect(hashtagCount('#a #b c#d #e_f')).toBe(3)
+  })
+})
+
+describe('nowTimes', () => {
+  it('starts 2 minutes from now, one minute apart', () => {
+    const now = new Date('2026-12-02T12:00:00Z')
+    expect(nowTimes(2, now)).toEqual(['2026-12-02T12:02:00.000Z', '2026-12-02T12:03:00.000Z'])
   })
 })

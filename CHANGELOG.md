@@ -5,6 +5,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## Unreleased
 
 ### Added
+- Composer "Sekarang" (default): post right away, due 2 minutes from now; numbered steps and big option cards
 - Settings on the web (ADR-010): mode uji on/off with confirmation, Buffer API key, Telegram token + chat ID (each checked before saving) and the dashboard password; stored encrypted, override `.env`
 - "Sambungkan akun dalam 3 langkah" guide on Akun & slot
 - Edit post per platform: one dialog with a tab per account (YouTube title + description, Instagram and TikTok caption), also from calendar chips; `GET /targets?post_id=`
@@ -42,6 +43,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Antrian: "Ubah jadwal" per post (pick a time or one of the next free slots), posts grouped by day, summary numbers on top
 
 ### Changed
+- Antrian opens in Grid view; bolder login page
 - Bold look: dark by default, dark sidebar, sunset gradient buttons with glow, Bricolage Grotesque titles and numbers, platform badges with glyphs, illustrated empty states; phone tab bar is now Beranda, Antrian, Buat, Kalender, Perhatian
 - New look: Schedler logo and favicon, warm neutral palette with an orange accent, bolder page titles
 - Instagram accounts can post through Buffer (Reels) instead of a Meta token; linking either one picks the route (ADR-009)
@@ -52,6 +54,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## 0.1.0 (pending acceptance)
 
 ### Added
+- Composer "Sekarang" (default): post right away, due 2 minutes from now; numbered steps and big option cards
 - Settings on the web (ADR-010): mode uji on/off with confirmation, Buffer API key, Telegram token + chat ID (each checked before saving) and the dashboard password; stored encrypted, override `.env`
 - "Sambungkan akun dalam 3 langkah" guide on Akun & slot
 - Edit post per platform: one dialog with a tab per account (YouTube title + description, Instagram and TikTok caption), also from calendar chips; `GET /targets?post_id=`
@@ -69,5 +72,6 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Claude Code skills: no-ai-slop, backend, frontend, ui-taste, copy-id, platform-apis, video-pipeline, testing, debug, release
 
 ### Changed
+- Antrian opens in Grid view; bolder login page
 - Bold look: dark by default, dark sidebar, sunset gradient buttons with glow, Bricolage Grotesque titles and numbers, platform badges with glyphs, illustrated empty states; phone tab bar is now Beranda, Antrian, Buat, Kalender, Perhatian
 - Python target is 3.14 (ADR-008)
