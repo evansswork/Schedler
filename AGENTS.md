@@ -19,7 +19,7 @@ Schedler is a self-hosted, single-user video scheduler. The owner pastes a TikTo
 
 | Account | Route | Who triggers publish at the scheduled time |
 |---|---|---|
-| IG #1, IG #2 (Creator accounts) | Instagram API with Instagram Login (direct) | Schedler worker |
+| IG #1, IG #2 (Creator accounts) | Instagram API with Instagram Login (direct), or Buffer per ADR-009 | Schedler worker (direct) / Buffer |
 | YouTube #1, YouTube #2 | Buffer GraphQL API (free plan) | Buffer |
 | TikTok (personal, public) | Buffer GraphQL API (free plan, 3rd channel) | Buffer (verify in Phase 3) |
 

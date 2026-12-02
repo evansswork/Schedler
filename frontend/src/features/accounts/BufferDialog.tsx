@@ -11,9 +11,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
-import { api, type Account, type BufferChannel } from '@/lib/api'
+import { api, type Account, type BufferChannel, type Platform } from '@/lib/api'
 import { queryKeys } from '@/lib/queryKeys'
 import { cn } from '@/lib/utils'
+
+// Buffer's service names for our platforms, and how they are shown.
+const SERVICE: Record<Platform, string> = { ig: 'instagram', youtube: 'youtube', tiktok: 'tiktok' }
+const NAME: Record<Platform, string> = { ig: 'Instagram', youtube: 'YouTube', tiktok: 'TikTok' }
 
 export function BufferDialog({ account }: { account: Account }) {
   const queryClient = useQueryClient()
@@ -38,7 +42,7 @@ export function BufferDialog({ account }: { account: Account }) {
       setOpen(false)
     },
   })
-  const matching = (channels.data ?? []).filter((c) => c.service === account.platform)
+  const matching = (channels.data ?? []).filter((c) => c.service === SERVICE[account.platform])
 
   return (
     <Dialog
@@ -49,15 +53,18 @@ export function BufferDialog({ account }: { account: Account }) {
       }}
     >
       <Button variant="outline" size="lg" onClick={() => setOpen(true)}>
-        {account.connected ? 'Ganti channel' : 'Pilih channel'}
+        {account.route === 'buffer' && account.connected
+          ? 'Ganti channel'
+          : account.platform === 'ig'
+            ? 'Lewat Buffer'
+            : 'Pilih channel'}
       </Button>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Channel Buffer untuk {account.label}</DialogTitle>
           <DialogDescription>
             Channel diambil dari akun Buffer di BUFFER_API_KEYS. Sambungkan dulu channel{' '}
-            {account.platform === 'youtube' ? 'YouTube' : 'TikTok'}-nya di buffer.com kalau belum
-            ada.
+            {NAME[account.platform]}-nya di buffer.com kalau belum ada.
           </DialogDescription>
         </DialogHeader>
         {channels.isPending ? (
@@ -71,7 +78,7 @@ export function BufferDialog({ account }: { account: Account }) {
           </p>
         ) : matching.length === 0 ? (
           <p className="text-muted-foreground">
-            Nggak ada channel {account.platform === 'youtube' ? 'YouTube' : 'TikTok'} di Buffer.
+            Nggak ada channel {NAME[account.platform]} di Buffer.
           </p>
         ) : (
           <ul className="space-y-2">

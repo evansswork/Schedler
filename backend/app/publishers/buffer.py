@@ -55,6 +55,8 @@ class BufferPublisher:
             "dueAt": iso(due),
             "assets": [{"video": {"url": media.public_url}}],
         }
+        if self._account.platform is Platform.ig:
+            data["metadata"] = {"instagram": {"type": "reel", "shouldShareToFeed": True}}
         if self._account.platform is Platform.youtube:
             data["metadata"] = {
                 "youtube": {

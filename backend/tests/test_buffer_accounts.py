@@ -38,7 +38,7 @@ def test_lists_channels(auth_client: TestClient, http: respx.MockRouter) -> None
     mock_channels(http)
     res = auth_client.get("/api/v1/accounts/buffer-channels")
     assert res.status_code == 200, res.text
-    assert [c["id"] for c in res.json()] == ["ch-yt1", "ch-yt2", "ch-tt"]
+    assert [c["id"] for c in res.json()] == ["ch-yt1", "ch-yt2", "ch-ig", "ch-tt"]
     assert res.json()[0]["key_ref"] == "0"
 
 
@@ -102,3 +102,23 @@ def test_seeded_youtube_accounts_get_the_owner_categories(session: Session) -> N
     assert categories["YT #1"] == "28"
     assert categories["YT #2"] == "22"
     assert categories["IG #1"] is None
+
+
+@pytest.mark.usefixtures("buffer_key")
+def test_instagram_account_can_move_to_buffer_and_back(
+    auth_client: TestClient, session: Session, http: respx.MockRouter
+) -> None:
+    from tests.test_ig_connect import GRAPH
+    from tests.test_ig_connect import fixture as ig_fixture
+
+    ig = make_account(session)  # IG #1, direct route
+    mock_channels(http)
+    res = auth_client.put(
+        f"/api/v1/accounts/{ig.id}/buffer-channel", json={"key_ref": "0", "channel_id": "ch-ig"}
+    )
+    assert res.status_code == 200, res.text
+    assert (res.json()["route"], res.json()["connected"]) == ("buffer", True)
+
+    http.get(f"{GRAPH}/me").respond(json=ig_fixture("me.json"))
+    res = auth_client.put(f"/api/v1/accounts/{ig.id}/ig-token", json={"token": "t"})
+    assert res.json()["route"] == "ig_direct"

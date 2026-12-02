@@ -45,6 +45,7 @@ async def test_channels_lists_every_organization(http: respx.MockRouter) -> None
     assert [(c.id, c.service, c.name, c.is_disconnected) for c in channels] == [
         ("ch-yt1", "youtube", "Owner AI", False),
         ("ch-yt2", "youtube", "Owner Vlog", False),
+        ("ch-ig", "instagram", "owner.ig", False),
         ("ch-tt", "tiktok", "owner.tt", True),
     ]
     assert route.calls[0].request.headers["authorization"] == "Bearer key-1"

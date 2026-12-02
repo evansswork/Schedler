@@ -132,6 +132,7 @@ async def connect_ig(session: Session, account_id: str, token: str) -> Account:
             "handle": username,
             "token_enc": encrypt(token),
             "token_expires_at": utcnow() + PASTED_TOKEN_LIFETIME,
+            "route": Route.ig_direct,  # a pasted token switches IG back to direct posting
         }
     )
     session.add(account)
@@ -220,6 +221,9 @@ def _warn_expiring(now: datetime) -> None:
         s.commit()
 
 
+BUFFER_SERVICE = {Platform.ig: "instagram", Platform.youtube: "youtube", Platform.tiktok: "tiktok"}
+
+
 def _keys() -> list[str]:
     keys = get_settings().buffer_keys
     if not keys:
@@ -246,8 +250,6 @@ async def connect_buffer(
     session: Session, account_id: str, key_ref: str, channel_id: str
 ) -> Account:
     account = get_account(session, account_id)
-    if account.route is not Route.buffer:
-        raise DomainError("not_buffer", f"{account.label} nggak lewat Buffer.", status_code=422)
     channel = next(
         (c for c in await list_buffer_channels() if (c.key_ref, c.id) == (key_ref, channel_id)),
         None,
@@ -258,10 +260,10 @@ async def connect_buffer(
             "Channel Buffer nggak ditemukan. Muat ulang daftar channel.",
             status_code=422,
         )
-    if channel.service != account.platform.value:
+    if channel.service != BUFFER_SERVICE[account.platform]:
         raise DomainError(
             "buffer_channel_mismatch",
-            f"Channel {channel.name} bukan channel {account.platform.value}.",
+            f"Channel {channel.name} bukan channel {BUFFER_SERVICE[account.platform]}.",
             status_code=422,
         )
     if other := session.exec(
@@ -272,8 +274,14 @@ async def connect_buffer(
             f"Channel {channel.name} sudah dipakai {other.label}.",
             status_code=409,
         )
+    # Linking a Buffer channel moves the account to the Buffer route (IG too, ADR-009).
     account.sqlmodel_update(
-        {"buffer_channel_id": channel_id, "buffer_key_ref": key_ref, "handle": channel.name}
+        {
+            "buffer_channel_id": channel_id,
+            "buffer_key_ref": key_ref,
+            "handle": channel.name,
+            "route": Route.buffer,
+        }
     )
     session.add(account)
     log_event(
