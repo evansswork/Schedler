@@ -21,7 +21,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Jobs: delete video files 24 h after their posts settle; update yt-dlp daily at 04.00 WIB
 - Production (Phase 5): Docker image (non-root, SPA served by FastAPI), compose stack with Caddy HTTPS and `/m` media, nightly SQLite backups (7 kept), VPS guide `docs/DEPLOY.md`, GitHub Actions CI
 
+- Antrian: "Ubah jadwal" per post (pick a time or one of the next free slots), posts grouped by day, summary numbers on top
+
 ### Changed
+- New look: Schedler logo and favicon, warm neutral palette with an orange accent, bolder page titles
 - Instagram accounts can post through Buffer (Reels) instead of a Meta token; linking either one picks the route (ADR-009)
 - `FERNET_KEY` is now required; `IG_GRAPH_VERSION` defaults to v27.0
 - `BUFFER_DAILY_REQUEST_BUDGET` removed: the budget now comes from Buffer's own rate-limit headers

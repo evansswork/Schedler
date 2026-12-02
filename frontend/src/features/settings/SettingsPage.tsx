@@ -29,7 +29,7 @@ function megabytes(bytes: number) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="bg-card space-y-3 rounded-xl border p-4">
-      <h2 className="font-medium">{title}</h2>
+      <h2 className="font-semibold tracking-tight">{title}</h2>
       {children}
     </section>
   )
