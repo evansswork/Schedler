@@ -1,0 +1,1 @@
+{"data": {"createPost": {"__typename": "InvalidInputError", "message": "Instagram personal profile channels require notification scheduling. Use notification scheduling instead."}}}

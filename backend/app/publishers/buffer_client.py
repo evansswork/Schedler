@@ -58,6 +58,13 @@ RATE_LIMITED = "Buffer lagi membatasi permintaan."
 
 _FULL = re.compile(r"limit|maximum|queue is full", re.I)
 _MANUAL = re.compile(r"domain|verif|pull_from_url|unaudited|not allowed to post", re.I)
+# Buffer only auto-publishes to Instagram professional accounts (verified live 2026-12-02).
+_IG_PERSONAL = re.compile(r"personal profile|notification scheduling", re.I)
+IG_PERSONAL = (
+    "Akun Instagram ini tersambung di Buffer sebagai akun pribadi, jadi nggak bisa diposting "
+    "otomatis. Ubah jadi akun Profesional (Kreator) di aplikasi Instagram, lalu sambungkan "
+    "ulang di Buffer."
+)
 _RATELIMIT_ENTRY = re.compile(r'"([^"]+)"\s*((?:;\s*\w+=[^,;]+)*)')
 
 
@@ -68,6 +75,8 @@ def classify_mutation_error(message: str, service: str) -> BufferError:
         return BufferError(
             ErrorKind.wait, human, code="buffer_full", raw=raw, wait=timedelta(minutes=30)
         )
+    if _IG_PERSONAL.search(message):
+        return BufferError(ErrorKind.reconnect, IG_PERSONAL, code="buffer_ig_personal", raw=raw)
     if service == "tiktok" and _MANUAL.search(message):
         human = (
             "TikTok belum bisa diposting lewat Buffer. Upload manual: unduh file dan salin caption."
