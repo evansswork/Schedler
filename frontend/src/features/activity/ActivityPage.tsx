@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { History } from 'lucide-react'
-
+import { EmptyArt } from '@/components/EmptyArt'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { groupByDay } from '@/features/queue/logic'
@@ -62,8 +61,8 @@ export function ActivityPage() {
     )
   if (activity.data.length === 0)
     return (
-      <div className="bg-card text-muted-foreground flex max-w-3xl items-center gap-3 rounded-xl border px-4 py-8">
-        <History aria-hidden className="size-5" />
+      <div className="bg-card shadow-card text-muted-foreground flex max-w-3xl flex-col items-center gap-3 rounded-2xl border px-4 py-10 text-center">
+        <EmptyArt />
         Belum ada aktivitas. Post yang tayang, gagal atau perlu diurus muncul di sini.
       </div>
     )
@@ -77,10 +76,12 @@ export function ActivityPage() {
       {days.map((day) => (
         <section key={day.key} aria-labelledby={`act-${day.key}`} className="space-y-2">
           <h2 id={`act-${day.key}`} className="flex items-baseline gap-2 px-1 text-[13px]">
-            <span className="font-semibold">{day.near ?? day.date}</span>
+            <span className="font-display text-[17px] font-bold tracking-tight">
+              {day.near ?? day.date}
+            </span>
             {day.near && <span className="text-muted-foreground">{day.date}</span>}
           </h2>
-          <ol className="bg-card divide-y rounded-xl border">
+          <ol className="bg-card shadow-card divide-y overflow-hidden rounded-2xl border">
             {day.items.map((a) => (
               <li key={a.id} className="flex gap-3 px-4 py-3">
                 <time

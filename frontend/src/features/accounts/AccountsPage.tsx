@@ -46,7 +46,7 @@ function AccountCard({ account, meter, onShowQueue }: CardProps) {
   const freeCount = free.data?.[account.id]?.length
   const pct = meter && meter.limit ? Math.min(100, (meter.used / meter.limit) * 100) : 0
   return (
-    <li className="bg-card flex flex-col gap-4 rounded-xl border p-4">
+    <li className="bg-card shadow-card flex flex-col gap-4 rounded-2xl border p-5">
       <div className="flex flex-wrap items-start gap-3">
         <AccountAvatar account={account} className="size-11" />
         <div className="min-w-0 flex-1 space-y-1">

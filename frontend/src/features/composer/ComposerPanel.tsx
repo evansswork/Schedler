@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 
@@ -82,11 +82,25 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
   }, [rows, accountIds, mode])
 
   const presetTime = preset?.at ? toWibInput(new Date(preset.at)) : null
+  const handled = useRef<ComposerPreset | null>(null) // StrictMode runs effects twice
   useEffect(() => {
-    if (!open || !preset) return
-    form.setValue('accountIds', preset.accountIds)
+    if (!open || !preset || handled.current === preset) return
+    handled.current = preset
+    if (preset.accountIds) form.setValue('accountIds', preset.accountIds)
     const at = preset.at ? toWibInput(new Date(preset.at)) : null
-    form.setValue('mode', at ? 'exact' : 'slot')
+    if (at) form.setValue('mode', 'exact')
+    else if (preset.media || preset.added) form.setValue('mode', 'slot')
+    const known = new Set(form.getValues('rows').map((r) => r.mediaId))
+    const added = (preset.added ?? []).filter((m) => !known.has(m.id))
+    const times = nextTimes(added.length, new Date(), form.getValues('rows').at(-1)?.time)
+    added.forEach((m, i) =>
+      append({
+        mediaId: m.id,
+        caption: m.source_caption ?? '',
+        time: times[i] ?? '',
+        captionTouched: false,
+      }),
+    )
     const current = form.getValues('rows')
     if (preset.media && !current.some((r) => r.mediaId === preset.media?.id)) {
       append({
@@ -178,8 +192,11 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
           }
         }}
       >
-        <SheetHeader className="border-b px-4 py-3">
-          <SheetTitle className="text-base font-medium">Buat post</SheetTitle>
+        <SheetHeader className="relative border-b px-4 py-4">
+          <span aria-hidden className="bg-sunset absolute inset-x-0 top-0 h-1" />
+          <SheetTitle className="font-display text-xl font-bold tracking-tight">
+            Buat post
+          </SheetTitle>
           <SheetDescription className="text-[13px]">
             {preset?.media
               ? 'Duplikat post: ubah caption, akun atau jadwalnya, lalu Jadwalkan.'
@@ -190,7 +207,7 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
         </SheetHeader>
 
         <div className="flex-1 space-y-6 overflow-y-auto p-4">
-          <SourceInput onAdded={addMedia} />
+          <SourceInput onAdded={addMedia} startWith={preset?.upload ? 'upload' : 'link'} />
 
           {fields.length > 0 && (
             <section aria-labelledby="videos-title" className="space-y-3">

@@ -9,10 +9,12 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { AccountsPage } from '@/features/accounts/AccountsPage'
 import { ActivityPage } from '@/features/activity/ActivityPage'
 import { AttentionPage } from '@/features/attention/AttentionPage'
+import { HomePage } from '@/features/home/HomePage'
 import { useAttention } from '@/features/attention/useAttention'
 import { CalendarPage } from '@/features/calendar/CalendarPage'
 import { ComposerPanel } from '@/features/composer/ComposerPanel'
 import { ComposerContext, type ComposerPreset } from '@/features/composer/context'
+import { GlobalPaste } from '@/features/composer/GlobalPaste'
 import { HealthPill } from '@/features/health/HealthPill'
 import { useHealth } from '@/features/health/useHealth'
 import { QueuePage } from '@/features/queue/QueuePage'
@@ -60,6 +62,7 @@ export function AppShell({ me }: { me: Me }) {
 
   return (
     <ComposerContext.Provider value={fillSlot}>
+      <GlobalPaste />
       <div className="flex min-h-svh flex-col">
         {me.dry_run && (
           <p
@@ -70,12 +73,19 @@ export function AppShell({ me }: { me: Me }) {
           </p>
         )}
         <div className="flex flex-1">
-          <aside className="bg-sidebar hidden w-60 shrink-0 flex-col border-r lg:flex">
+          <aside
+            data-theme="dark"
+            className="bg-sidebar text-foreground sticky top-0 hidden h-svh w-60 shrink-0 flex-col overflow-y-auto border-r lg:flex"
+          >
             <div className="px-4 py-4">
               <Logo />
             </div>
             <div className="px-3">
-              <Button size="lg" className="w-full justify-start" onClick={openComposer}>
+              <Button
+                size="lg"
+                className="h-10 w-full justify-start rounded-xl"
+                onClick={openComposer}
+              >
                 <Plus aria-hidden /> Buat post
                 <kbd className="ml-auto text-[11px] opacity-70">N</kbd>
               </Button>
@@ -89,9 +99,9 @@ export function AppShell({ me }: { me: Me }) {
                     href={pageHref(p)}
                     aria-current={page === p ? 'page' : undefined}
                     className={cn(
-                      'hover:bg-accent text-muted-foreground hover:text-foreground flex h-9 items-center gap-2.5 rounded-md px-2.5 transition-colors',
+                      'hover:bg-accent text-muted-foreground hover:text-foreground flex h-9 items-center gap-2.5 rounded-lg px-2.5 transition-colors',
                       page === p &&
-                        'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary font-medium',
+                        'bg-accent text-foreground font-medium shadow-[inset_2px_0_0_#f97316]',
                     )}
                   >
                     <Icon aria-hidden className="size-4" /> {PAGES[p]}
@@ -153,10 +163,12 @@ export function AppShell({ me }: { me: Me }) {
           </aside>
 
           <div className="min-w-0 flex-1 pb-16 lg:pb-0">
-            <header className="bg-background/95 sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 lg:px-6">
+            <header className="bg-background/75 sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b px-4 backdrop-blur-md lg:px-6">
               <div className="flex min-w-0 items-center gap-2.5">
                 <Logo mark className="lg:hidden" />
-                <h1 className="truncate text-xl font-semibold tracking-tight">{PAGES[page]}</h1>
+                <h1 className="font-display truncate text-2xl font-bold tracking-tight">
+                  {PAGES[page]}
+                </h1>
               </div>
               <div className="flex items-center gap-1">
                 <HealthPill />
@@ -168,6 +180,7 @@ export function AppShell({ me }: { me: Me }) {
               </div>
             </header>
             <main className="p-4 lg:p-6">
+              {page === 'beranda' && <HomePage />}
               {page === 'kalender' && <CalendarPage {...filter} />}
               {page === 'antrian' && <QueuePage onCreate={openComposer} {...filter} />}
               {page === 'perhatian' && <AttentionPage />}

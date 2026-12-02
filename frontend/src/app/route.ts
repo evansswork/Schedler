@@ -1,7 +1,16 @@
-import { CalendarDays, CircleAlert, History, ListVideo, Settings, UserCog } from 'lucide-react'
+import {
+  CalendarDays,
+  CircleAlert,
+  History,
+  House,
+  ListVideo,
+  Settings,
+  UserCog,
+} from 'lucide-react'
 import { useSyncExternalStore, type ComponentType } from 'react'
 
 export const PAGES = {
+  beranda: 'Beranda',
   kalender: 'Kalender',
   antrian: 'Antrian',
   perhatian: 'Perlu perhatian',
@@ -12,6 +21,7 @@ export const PAGES = {
 export type Page = keyof typeof PAGES
 
 export const ICONS: Record<Page, ComponentType<{ className?: string; 'aria-hidden'?: boolean }>> = {
+  beranda: House,
   kalender: CalendarDays,
   antrian: ListVideo,
   perhatian: CircleAlert,
@@ -20,10 +30,10 @@ export const ICONS: Record<Page, ComponentType<{ className?: string; 'aria-hidde
   pengaturan: Settings,
 }
 
-/** "#/antrian" → "antrian"; anything unknown falls back to the calendar. */
+/** "#/antrian" → "antrian"; anything unknown falls back to Beranda. */
 export function parsePage(hash: string): Page {
   const name = hash.replace(/^#\/?/, '')
-  return Object.hasOwn(PAGES, name) ? (name as Page) : 'kalender'
+  return Object.hasOwn(PAGES, name) ? (name as Page) : 'beranda'
 }
 
 export const pageHref = (page: Page) => `#/${page}`
