@@ -21,6 +21,11 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Jobs: delete video files 24 h after their posts settle; update yt-dlp daily at 04.00 WIB
 - Production (Phase 5): Docker image (non-root, SPA served by FastAPI), compose stack with Caddy HTTPS and `/m` media, nightly SQLite backups (7 kept), VPS guide `docs/DEPLOY.md`, GitHub Actions CI
 
+- Duplikat in the post menu: the composer opens with the same video, caption, YouTube title and account
+- Caption templates (Pengaturan → Template caption, "Template" button in the composer and edit dialog); `GET/POST/DELETE /templates`
+- Aktivitas page: everything Telegram reports, as a day-grouped feed (`GET /activity`)
+- Video preview dialog in Antrian (player, full caption, link); click a post's text to edit it; YouTube rows show their title
+- Akun & slot cards: avatar, status badges, usage bar, empty slots in 7 days, "Lihat antrian"; composer account picker with avatars and "Pilih semua yang terhubung"; friendlier Perlu perhatian
 - Buffer-style queue: empty slots shown between posts for the selected account ("Isi slot" opens the composer on that slot), "+" on empty slots in the week calendar
 - Account filter: click an account in the sidebar (or the chips on phones) to see only its posts in Kalender and Antrian
 - Account photos from Buffer channels (initials otherwise)

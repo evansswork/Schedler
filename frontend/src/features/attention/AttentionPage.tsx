@@ -1,6 +1,6 @@
 import { CircleCheck, Gauge, KeyRound } from 'lucide-react'
 
-import { PlatformDot } from '@/components/PlatformDot'
+import { AccountAvatar } from '@/components/AccountAvatar'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { pageHref } from '@/app/route'
@@ -45,9 +45,17 @@ export function AttentionPage() {
     )
   if (count === 0 && notices.length === 0)
     return (
-      <div className="bg-card flex items-center gap-3 rounded-xl border px-4 py-6">
-        <CircleCheck aria-hidden className="text-status-published size-5" />
-        <p>Semua aman. Nggak ada yang perlu kamu urus.</p>
+      <div className="bg-card flex flex-col items-center gap-3 rounded-xl border px-4 py-12 text-center">
+        <span className="bg-status-published/10 text-status-published flex size-12 items-center justify-center rounded-full">
+          <CircleCheck aria-hidden className="size-6" />
+        </span>
+        <div className="space-y-1">
+          <p className="font-semibold tracking-tight">Semua aman</p>
+          <p className="text-muted-foreground text-[13px]">Nggak ada yang perlu kamu urus.</p>
+        </div>
+        <Button asChild variant="outline" size="lg">
+          <a href={pageHref('antrian')}>Lihat antrian</a>
+        </Button>
       </div>
     )
 
@@ -105,12 +113,25 @@ export function AttentionPage() {
           </h2>
           <ul className="bg-card divide-y rounded-xl border">
             {failedTargets.map((t) => (
-              <li key={t.id} className="flex flex-wrap items-center gap-3 px-4 py-3 md:flex-nowrap">
-                <div className="min-w-0 flex-1 basis-full space-y-1 md:basis-auto">
-                  <p className="text-status-failed">{t.last_error_human ?? 'Gagal tayang.'}</p>
-                  <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 text-[13px]">
-                    <span className="inline-flex items-center gap-1.5">
-                      <PlatformDot platform={t.account.platform} />
+              <li key={t.id} className="flex flex-wrap items-start gap-3 px-4 py-3 md:flex-nowrap">
+                {t.media.public_url ? (
+                  <video
+                    src={t.media.public_url}
+                    preload="metadata"
+                    muted
+                    aria-hidden
+                    className="bg-muted h-16 w-9 shrink-0 rounded-md object-cover"
+                  />
+                ) : (
+                  <span aria-hidden className="bg-muted h-16 w-9 shrink-0 rounded-md" />
+                )}
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-status-failed font-medium">
+                    {t.last_error_human ?? 'Gagal tayang.'}
+                  </p>
+                  <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+                    <span className="text-foreground inline-flex items-center gap-1.5">
+                      <AccountAvatar account={t.account} className="size-5" />
                       {t.account.label}
                     </span>
                     <span className="tabular-nums">{formatWIB(t.scheduled_at)}</span>
@@ -119,7 +140,7 @@ export function AttentionPage() {
                     </span>
                   </p>
                 </div>
-                <div className="ml-auto flex items-center gap-1">
+                <div className="ml-auto flex items-center gap-1 self-center">
                   <RetryButton target={t} />
                   <CancelButton target={t} />
                 </div>

@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
+import { TemplatePicker } from '@/features/templates/TemplatePicker'
+import { appendBlock } from '@/features/templates/useTemplates'
 import type { Platform } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
@@ -39,6 +41,12 @@ export function CaptionTabs({ n, row, platforms, videoUrl, placeholder, ...on }:
   const hasOverride = (p: Platform) => Boolean(own(p).caption?.trim() || own(p).title?.trim())
   const tags = hashtagCount(captionFor(row, 'ig'))
   const previewPlatform: Platform = tab === 'all' ? (platforms[0] ?? 'ig') : tab
+  // The template goes into the field of the open tab.
+  const current = tab === 'all' ? row.caption : (own(tab).caption ?? '')
+  const insert = (block: string) =>
+    tab === 'all'
+      ? on.onCaption(appendBlock(row.caption, block))
+      : on.onOverride(tab, { caption: appendBlock(current || row.caption, block) })
 
   return (
     <Tabs value={tab} onValueChange={(v) => setTab(v as 'all' | Platform)} className="gap-2">
@@ -56,11 +64,12 @@ export function CaptionTabs({ n, row, platforms, videoUrl, placeholder, ...on }:
             </TabsTrigger>
           ))}
         </TabsList>
+        <span className="ml-auto" />
+        <TemplatePicker text={current || row.caption} onInsert={insert} />
         <Button
           type="button"
           variant="ghost"
           size="icon-sm"
-          className="ml-auto"
           aria-pressed={preview}
           aria-label={`Preview video ${n}`}
           title="Preview"

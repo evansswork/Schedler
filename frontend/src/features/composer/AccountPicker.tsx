@@ -1,4 +1,6 @@
-import { PlatformDot } from '@/components/PlatformDot'
+import { Check } from 'lucide-react'
+
+import { AccountAvatar } from '@/components/AccountAvatar'
 import type { Account } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
@@ -10,14 +12,28 @@ type Props = {
 }
 
 export function AccountPicker({ accounts, selected, onChange, warnings }: Props) {
+  const connected = accounts.filter((a) => a.connected)
   const toggle = (id: string) =>
     onChange(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id])
 
   return (
     <section aria-labelledby="accounts-title" className="space-y-3">
-      <h3 id="accounts-title" className="font-medium">
-        Akun tujuan
-      </h3>
+      <div className="flex items-center justify-between gap-2">
+        <h3 id="accounts-title" className="font-medium">
+          Akun tujuan
+        </h3>
+        {accounts.length > 1 && (
+          <button
+            type="button"
+            className="text-primary text-[13px] font-medium hover:underline"
+            onClick={() =>
+              onChange(selected.length === connected.length ? [] : connected.map((a) => a.id))
+            }
+          >
+            {selected.length === connected.length ? 'Kosongkan' : 'Pilih semua yang terhubung'}
+          </button>
+        )}
+      </div>
       {accounts.length === 0 ? (
         <p className="text-muted-foreground text-[13px]">
           Belum ada akun. Jalankan <code>python -m app.cli seed-accounts</code> di backend.
@@ -33,14 +49,16 @@ export function AccountPicker({ accounts, selected, onChange, warnings }: Props)
                 aria-pressed={on}
                 onClick={() => toggle(a.id)}
                 className={cn(
-                  'focus-visible:ring-ring/50 inline-flex h-9 items-center gap-2 rounded-full border px-3 text-sm outline-none focus-visible:ring-3',
+                  'focus-visible:ring-ring/50 inline-flex h-10 items-center gap-2 rounded-full border pr-3 pl-1 text-sm outline-none focus-visible:ring-3',
                   on
                     ? 'border-primary bg-primary/10 text-foreground'
                     : 'text-muted-foreground hover:bg-muted',
                 )}
               >
-                <PlatformDot platform={a.platform} />
+                <AccountAvatar account={a} className="size-8" />
                 {a.label}
+                {on && <Check aria-hidden className="text-primary size-4" />}
+                {!a.connected && <span className="text-[11px]">(belum terhubung)</span>}
               </button>
             )
           })}

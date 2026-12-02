@@ -9,6 +9,7 @@ const SHORT: Record<Page, string> = {
   antrian: 'Antrian',
   perhatian: 'Perhatian',
   akun: 'Akun',
+  aktivitas: 'Aktivitas',
   pengaturan: 'Pengaturan',
 }
 

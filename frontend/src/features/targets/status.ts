@@ -20,3 +20,12 @@ export const RESCHEDULABLE: readonly TargetStatus[] = [
 export function postsName(targets: Target[]): string {
   return targets.length === 1 ? `post di ${targets[0]?.account.label}` : `${targets.length} post`
 }
+
+/** The YouTube title Buffer will get (same rule as the backend): own title or first caption line. */
+export function youtubeTitle(t: Pick<Target, 'title' | 'caption'>): string {
+  const line = t.caption
+    .split('\n')
+    .map((l) => l.trim())
+    .find(Boolean)
+  return (t.title || line || 'Video baru').slice(0, 100)
+}

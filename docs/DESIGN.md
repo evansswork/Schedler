@@ -69,9 +69,14 @@ Validation: inline, never blocking typing. Blocking errors only on submit (e.g. 
 - Three numbers on top (Terjadwal, Tayang hari ini, Gagal); each opens its tab.
 - Posts grouped by WIB day ("Hari ini", "Besok", "Kemarin" or the date). Each row: 9:16 thumbnail (tap to play), time, account, status badge, caption, actions (Ubah jadwal, Batalkan, Coba lagi, Buka post).
 - **Ubah jadwal:** dialog with a WIB date-time field and the account's next 3 free slots as one-tap choices; a post already in Buffer is moved there too.
-- **⋯ menu:** Edit caption (YouTube: title + description; a post already in Buffer is taken back and re-sent), Posting sekarang (due in 2 minutes), Batalkan.
+- **⋯ menu:** Edit caption (YouTube: "Edit judul & deskripsi"; a post already in Buffer is taken back and re-sent), Duplikat (composer opens with the same video, text and account), Posting sekarang (due in 2 minutes), Batalkan.
+- Clicking a post's text opens the editor; clicking the thumbnail opens a preview (player + full caption + link). YouTube rows show the title (own or automatic: first caption line) above the description.
 - **Empty slots (Buffer-style):** with one account selected, Terjadwal shows its empty slots for the next 7 days between the posts; "Isi slot" opens the composer on that account and time.
 - Bulk select (checkbox per post) → floating bar: Ubah jadwal (all to one time) / Batalkan.
+
+### 3.3b Aktivitas
+
+- Every Telegram message (live, failed, manual, logins, daily summary) as a day-grouped feed, newest first, links clickable. Shortcut `G` then `V`. On phones it is linked from Pengaturan.
 
 ### 3.4 Perlu perhatian
 
@@ -81,13 +86,13 @@ Validation: inline, never blocking typing. Blocking errors only on submit (e.g. 
 
 ### 3.5 Akun & slot
 
-- Account cards: avatar, handle, route badge (`Langsung` / `via Buffer`), status (Terhubung / Perlu login ulang), usage meter.
+- Account cards: avatar, handle, route badge (`Langsung` / `via Buffer`), status (Terhubung / Perlu login ulang), usage meter, empty slots in the next 7 days, "Lihat antrian" (opens Antrian filtered to that account). Unconnected accounts show what to do next.
 - Slot editor per account: weekday toggles + time chips (add/remove), timezone select (default Asia/Jakarta). A preview shows "Slot kosong minggu ini: 12".
 - Connect flows: IG (paste token or OAuth), Buffer (paste API key → pick channels).
 
 ### 3.6 Pengaturan
 
-Groups: Telegram (bot token, chat id, "Kirim tes"), Storage (R2 / Lokal, usage), Keamanan (ganti password), Sistem (DRY_RUN toggle shown loudly, yt-dlp version + "Update sekarang", Buffer API usage today).
+Groups: Template caption (add/delete; inserted with the "Template" button in the composer and the edit dialog), Telegram (bot token, chat id, "Kirim tes"), Storage (R2 / Lokal, usage), Keamanan (ganti password), Sistem (DRY_RUN toggle shown loudly, yt-dlp version + "Update sekarang", Buffer API usage today).
 
 ## 4. Visual system
 

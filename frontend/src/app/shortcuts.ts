@@ -7,6 +7,7 @@ const GO: Record<string, Page> = {
   a: 'antrian',
   p: 'perhatian',
   k: 'akun',
+  v: 'aktivitas',
   s: 'pengaturan',
 }
 export const QUEUE_SEARCH_ID = 'queue-search'
@@ -18,7 +19,7 @@ function isTyping(el: EventTarget | null) {
   )
 }
 
-/** N new post, / search Antrian, G then C/A/P/K/S to switch pages (DESIGN §7). */
+/** N new post, / search Antrian, G then C/A/P/K/V/S to switch pages (DESIGN §7). */
 export function useShortcuts(openComposer: () => void) {
   useEffect(() => {
     let goUntil = 0

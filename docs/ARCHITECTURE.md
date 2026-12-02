@@ -33,7 +33,7 @@ All timestamps are UTC (`datetime` with tz). IDs are ULIDs (sortable strings).
 
 ```
 Account
-  id, platform: ig|youtube|tiktok, label ("IG #1"), handle
+  id, platform: ig|youtube|tiktok, label ("IG #1"), handle, avatar_url?   # avatar from Buffer
   route: ig_direct|buffer
   ig_user_id?, buffer_channel_id?, buffer_key_ref?   # which Buffer API key (supports >1 org)
   yt_category_id?                                    # YouTube category for Buffer posts
@@ -66,8 +66,11 @@ EventLog
 Setting
   key, value_enc?, value?    # runtime settings editable in UI (non-secret or encrypted)
 
-Notification                 # Telegram outbox
+Notification                 # Telegram outbox; also the "Aktivitas" feed (kept, never deleted)
   id, text, created_at, sent_at?
+
+CaptionTemplate              # saved caption / hashtag blocks, inserted from the composer
+  id, name, text, created_at
 ```
 
 Indexes: `PostTarget(status, scheduled_at)`, `PostTarget(account_id, scheduled_at)`, `MediaAsset(status)`.
