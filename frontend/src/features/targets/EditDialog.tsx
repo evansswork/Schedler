@@ -16,6 +16,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { hashtagCount, IG_MAX_HASHTAGS, YT_TITLE_MAX } from '@/features/composer/logic'
+import { TemplatePicker } from '@/features/templates/TemplatePicker'
+import { appendBlock } from '@/features/templates/useTemplates'
 import { api, type Target } from '@/lib/api'
 import { queryKeys } from '@/lib/queryKeys'
 import { cn } from '@/lib/utils'
@@ -88,7 +90,10 @@ function EditForm({ target, onDone }: { target: Target; onDone: () => void }) {
         </div>
       )}
       <div className="space-y-2">
-        <Label htmlFor="edit-caption">{youtube ? 'Deskripsi' : 'Caption'}</Label>
+        <div className="flex items-center justify-between">
+          <Label htmlFor="edit-caption">{youtube ? 'Deskripsi' : 'Caption'}</Label>
+          <TemplatePicker text={caption} onInsert={(b) => setCaption(appendBlock(caption, b))} />
+        </div>
         <Textarea
           id="edit-caption"
           value={caption}

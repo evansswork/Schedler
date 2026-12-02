@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Ellipsis, Pencil, Send, X } from 'lucide-react'
+import { Copy, Ellipsis, Pencil, Send, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -20,6 +20,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useOpenComposer } from '@/features/composer/context'
 import { api, type Target } from '@/lib/api'
 import { formatWIB } from '@/lib/format'
 import { queryKeys } from '@/lib/queryKeys'
@@ -33,12 +34,22 @@ const NOW_LEAD_MS = 2 * 60_000
 
 type Open = 'edit' | 'now' | 'cancel' | null
 
-/** "⋯" per post in Antrian: Edit, Posting sekarang, Batalkan. */
+/** "⋯" per post in Antrian: Edit post, Duplikat, Posting sekarang, Batalkan. */
 export function TargetMenu({ target }: { target: Target }) {
   const [open, setOpen] = useState<Open>(null)
+  const openComposer = useOpenComposer()
   const editable = RESCHEDULABLE.includes(target.status)
-  if (!editable && !CANCELLABLE.includes(target.status)) return null
+  const cancellable = CANCELLABLE.includes(target.status)
+  const copyable = target.media.status !== 'deleted'
+  if (!editable && !cancellable && !copyable) return null
   const close = (o: boolean) => !o && setOpen(null)
+  const duplicate = () =>
+    openComposer({
+      accountIds: [target.account.id],
+      media: target.media,
+      caption: target.caption,
+      title: target.title,
+    })
 
   return (
     <>
@@ -54,19 +65,29 @@ export function TargetMenu({ target }: { target: Target }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           {editable && (
+            <DropdownMenuItem onSelect={() => setOpen('edit')}>
+              <Pencil aria-hidden />
+              {target.account.platform === 'youtube' ? 'Edit judul & deskripsi' : 'Edit caption'}
+            </DropdownMenuItem>
+          )}
+          {copyable && (
+            <DropdownMenuItem onSelect={duplicate}>
+              <Copy aria-hidden /> Duplikat
+            </DropdownMenuItem>
+          )}
+          {editable && (
+            <DropdownMenuItem onSelect={() => setOpen('now')}>
+              <Send aria-hidden /> Posting sekarang
+            </DropdownMenuItem>
+          )}
+          {cancellable && (
             <>
-              <DropdownMenuItem onSelect={() => setOpen('edit')}>
-                <Pencil aria-hidden /> Edit caption
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setOpen('now')}>
-                <Send aria-hidden /> Posting sekarang
-              </DropdownMenuItem>
               <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onSelect={() => setOpen('cancel')}>
+                <X aria-hidden /> Batalkan
+              </DropdownMenuItem>
             </>
           )}
-          <DropdownMenuItem variant="destructive" onSelect={() => setOpen('cancel')}>
-            <X aria-hidden /> Batalkan
-          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <EditDialog target={target} open={open === 'edit'} onOpenChange={close} />

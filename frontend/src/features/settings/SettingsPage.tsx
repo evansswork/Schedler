@@ -6,7 +6,9 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { pageHref } from '@/app/route'
 import { useHealth } from '@/features/health/useHealth'
+import { TemplatesCard } from '@/features/templates/TemplatesCard'
 import { api } from '@/lib/api'
 import { queryKeys } from '@/lib/queryKeys'
 import { setTheme, useTheme, type Theme } from '@/lib/theme'
@@ -19,6 +21,7 @@ const SHORTCUTS: [string, string][] = [
   ['G lalu A', 'Antrian'],
   ['G lalu P', 'Perlu perhatian'],
   ['G lalu K', 'Akun & slot'],
+  ['G lalu V', 'Aktivitas'],
   ['G lalu S', 'Pengaturan'],
 ]
 
@@ -83,6 +86,14 @@ export function SettingsPage({ onLogout }: { onLogout: () => void }) {
 
   return (
     <div className="grid items-start gap-4 xl:grid-cols-2">
+      <a
+        href={pageHref('aktivitas')}
+        className="bg-card hover:bg-accent flex items-center justify-between rounded-xl border p-4 lg:hidden"
+      >
+        <span className="font-semibold tracking-tight">Aktivitas</span>
+        <span className="text-muted-foreground text-[13px]">Riwayat tayang, gagal dan lainnya</span>
+      </a>
+      <TemplatesCard />
       <Section title="Telegram">
         <Row label="Status">
           {h.telegram ? 'Aktif' : 'Belum diatur (isi TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID)'}

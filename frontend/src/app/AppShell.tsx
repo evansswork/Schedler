@@ -7,10 +7,12 @@ import { AccountAvatar } from '@/components/AccountAvatar'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AccountsPage } from '@/features/accounts/AccountsPage'
+import { ActivityPage } from '@/features/activity/ActivityPage'
 import { AttentionPage } from '@/features/attention/AttentionPage'
 import { useAttention } from '@/features/attention/useAttention'
 import { CalendarPage } from '@/features/calendar/CalendarPage'
-import { ComposerPanel, type ComposerPreset } from '@/features/composer/ComposerPanel'
+import { ComposerPanel } from '@/features/composer/ComposerPanel'
+import { ComposerContext, type ComposerPreset } from '@/features/composer/context'
 import { HealthPill } from '@/features/health/HealthPill'
 import { useHealth } from '@/features/health/useHealth'
 import { QueuePage } from '@/features/queue/QueuePage'
@@ -39,8 +41,8 @@ export function AppShell({ me }: { me: Me }) {
     setPreset(null)
     setComposerOpen(true)
   }, [])
-  const fillSlot = useCallback((p: ComposerPreset) => {
-    setPreset(p)
+  const fillSlot = useCallback((p?: ComposerPreset) => {
+    setPreset(p ?? null)
     setComposerOpen(true)
   }, [])
   const filter = {
@@ -57,131 +59,141 @@ export function AppShell({ me }: { me: Me }) {
   const pages = Object.keys(PAGES) as Page[]
 
   return (
-    <div className="flex min-h-svh flex-col">
-      {me.dry_run && (
-        <p
-          role="status"
-          className="border-status-waiting/30 bg-status-waiting/10 text-status-waiting border-b px-4 py-1.5 text-[13px]"
-        >
-          Mode uji aktif: nggak ada yang beneran diposting.
-        </p>
-      )}
-      <div className="flex flex-1">
-        <aside className="bg-sidebar hidden w-60 shrink-0 flex-col border-r lg:flex">
-          <div className="px-4 py-4">
-            <Logo />
-          </div>
-          <div className="px-3">
-            <Button size="lg" className="w-full justify-start" onClick={openComposer}>
-              <Plus aria-hidden /> Buat post
-              <kbd className="ml-auto text-[11px] opacity-70">N</kbd>
-            </Button>
-          </div>
-          <nav aria-label="Menu utama" className="mt-3 space-y-0.5 px-3">
-            {pages.map((p) => {
-              const Icon = ICONS[p]
-              return (
-                <a
-                  key={p}
-                  href={pageHref(p)}
-                  aria-current={page === p ? 'page' : undefined}
-                  className={cn(
-                    'hover:bg-accent text-muted-foreground hover:text-foreground flex h-9 items-center gap-2.5 rounded-md px-2.5 transition-colors',
-                    page === p &&
-                      'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary font-medium',
-                  )}
-                >
-                  <Icon aria-hidden className="size-4" /> {PAGES[p]}
-                  {p === 'perhatian' && <Count n={attention.count} className="ml-auto" />}
-                </a>
-              )
-            })}
-          </nav>
-          <div className="mt-6 border-t px-4 pt-4">
-            <p className="text-muted-foreground mb-2 text-[11px] tracking-wide uppercase">Akun</p>
-            {accounts.isPending ? (
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-4 w-20" />
-              </div>
-            ) : (
-              <ul className="space-y-0.5">
-                {accounts.data?.map((a) => {
-                  const m = meters.get(a.id)
-                  return (
-                    <li key={a.id}>
-                      <button
-                        type="button"
-                        aria-pressed={accountId === a.id}
-                        onClick={() => setAccountId(accountId === a.id ? null : a.id)}
-                        title={`Tampilkan post ${a.label} saja`}
-                        className="hover:bg-accent aria-pressed:bg-primary/10 aria-pressed:text-primary -mx-2 flex h-9 w-[calc(100%+1rem)] items-center gap-2 rounded-md px-2 text-left transition-colors"
-                      >
-                        <AccountAvatar account={a} className="size-6" />
-                        <span className="truncate">{a.label}</span>
-                        <span
-                          className={cn(
-                            'text-muted-foreground ml-auto shrink-0 text-[12px] tabular-nums',
-                            m && m.connected && m.used >= m.limit * 0.8 && 'text-status-waiting',
-                          )}
-                        >
-                          {!a.connected ? 'belum terhubung' : m ? `${m.used}/${m.limit}` : ''}
-                        </span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-            {accounts.isError && (
-              <p className="text-destructive text-[13px]">{accounts.error.message}</p>
-            )}
-          </div>
-          <div className="mt-auto p-3">
-            <Button
-              variant="ghost"
-              size="lg"
-              className="text-muted-foreground w-full justify-start"
-              onClick={() => logout.mutate()}
-            >
-              <LogOut aria-hidden /> Keluar
-            </Button>
-          </div>
-        </aside>
-
-        <div className="min-w-0 flex-1 pb-16 lg:pb-0">
-          <header className="bg-background/95 sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 lg:px-6">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <Logo mark className="lg:hidden" />
-              <h1 className="truncate text-xl font-semibold tracking-tight">{PAGES[page]}</h1>
+    <ComposerContext.Provider value={fillSlot}>
+      <div className="flex min-h-svh flex-col">
+        {me.dry_run && (
+          <p
+            role="status"
+            className="border-status-waiting/30 bg-status-waiting/10 text-status-waiting border-b px-4 py-1.5 text-[13px]"
+          >
+            Mode uji aktif: nggak ada yang beneran diposting.
+          </p>
+        )}
+        <div className="flex flex-1">
+          <aside className="bg-sidebar hidden w-60 shrink-0 flex-col border-r lg:flex">
+            <div className="px-4 py-4">
+              <Logo />
             </div>
-            <div className="flex items-center gap-1">
-              <HealthPill />
-              <Button asChild variant="ghost" size="icon-lg" className="size-11 lg:hidden">
-                <a href={pageHref('pengaturan')} aria-label="Pengaturan">
-                  <Settings aria-hidden />
-                </a>
+            <div className="px-3">
+              <Button size="lg" className="w-full justify-start" onClick={openComposer}>
+                <Plus aria-hidden /> Buat post
+                <kbd className="ml-auto text-[11px] opacity-70">N</kbd>
               </Button>
             </div>
-          </header>
-          <main className="p-4 lg:p-6">
-            {page === 'kalender' && <CalendarPage {...filter} />}
-            {page === 'antrian' && <QueuePage onCreate={openComposer} {...filter} />}
-            {page === 'perhatian' && <AttentionPage />}
-            {page === 'akun' && <AccountsPage />}
-            {page === 'pengaturan' && <SettingsPage onLogout={() => logout.mutate()} />}
-          </main>
+            <nav aria-label="Menu utama" className="mt-3 space-y-0.5 px-3">
+              {pages.map((p) => {
+                const Icon = ICONS[p]
+                return (
+                  <a
+                    key={p}
+                    href={pageHref(p)}
+                    aria-current={page === p ? 'page' : undefined}
+                    className={cn(
+                      'hover:bg-accent text-muted-foreground hover:text-foreground flex h-9 items-center gap-2.5 rounded-md px-2.5 transition-colors',
+                      page === p &&
+                        'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary font-medium',
+                    )}
+                  >
+                    <Icon aria-hidden className="size-4" /> {PAGES[p]}
+                    {p === 'perhatian' && <Count n={attention.count} className="ml-auto" />}
+                  </a>
+                )
+              })}
+            </nav>
+            <div className="mt-6 border-t px-4 pt-4">
+              <p className="text-muted-foreground mb-2 text-[11px] tracking-wide uppercase">Akun</p>
+              {accounts.isPending ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-4 w-20" />
+                </div>
+              ) : (
+                <ul className="space-y-0.5">
+                  {accounts.data?.map((a) => {
+                    const m = meters.get(a.id)
+                    return (
+                      <li key={a.id}>
+                        <button
+                          type="button"
+                          aria-pressed={accountId === a.id}
+                          onClick={() => setAccountId(accountId === a.id ? null : a.id)}
+                          title={`Tampilkan post ${a.label} saja`}
+                          className="hover:bg-accent aria-pressed:bg-primary/10 aria-pressed:text-primary -mx-2 flex h-9 w-[calc(100%+1rem)] items-center gap-2 rounded-md px-2 text-left transition-colors"
+                        >
+                          <AccountAvatar account={a} className="size-6" />
+                          <span className="truncate">{a.label}</span>
+                          <span
+                            className={cn(
+                              'text-muted-foreground ml-auto shrink-0 text-[12px] tabular-nums',
+                              m && m.connected && m.used >= m.limit * 0.8 && 'text-status-waiting',
+                            )}
+                          >
+                            {!a.connected ? 'belum terhubung' : m ? `${m.used}/${m.limit}` : ''}
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+              {accounts.isError && (
+                <p className="text-destructive text-[13px]">{accounts.error.message}</p>
+              )}
+            </div>
+            <div className="mt-auto p-3">
+              <Button
+                variant="ghost"
+                size="lg"
+                className="text-muted-foreground w-full justify-start"
+                onClick={() => logout.mutate()}
+              >
+                <LogOut aria-hidden /> Keluar
+              </Button>
+            </div>
+          </aside>
+
+          <div className="min-w-0 flex-1 pb-16 lg:pb-0">
+            <header className="bg-background/95 sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 lg:px-6">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Logo mark className="lg:hidden" />
+                <h1 className="truncate text-xl font-semibold tracking-tight">{PAGES[page]}</h1>
+              </div>
+              <div className="flex items-center gap-1">
+                <HealthPill />
+                <Button asChild variant="ghost" size="icon-lg" className="size-11 lg:hidden">
+                  <a href={pageHref('pengaturan')} aria-label="Pengaturan">
+                    <Settings aria-hidden />
+                  </a>
+                </Button>
+              </div>
+            </header>
+            <main className="p-4 lg:p-6">
+              {page === 'kalender' && <CalendarPage {...filter} />}
+              {page === 'antrian' && <QueuePage onCreate={openComposer} {...filter} />}
+              {page === 'perhatian' && <AttentionPage />}
+              {page === 'aktivitas' && <ActivityPage />}
+              {page === 'akun' && (
+                <AccountsPage
+                  onShowQueue={(id) => {
+                    setAccountId(id)
+                    window.location.hash = pageHref('antrian')
+                  }}
+                />
+              )}
+              {page === 'pengaturan' && <SettingsPage onLogout={() => logout.mutate()} />}
+            </main>
+          </div>
         </div>
+
+        <TabBar page={page} attention={attention.count} onCreate={openComposer} />
+
+        <ComposerPanel
+          preset={preset}
+          open={composerOpen}
+          onOpenChange={setComposerOpen}
+          accounts={accounts.data ?? []}
+        />
       </div>
-
-      <TabBar page={page} attention={attention.count} onCreate={openComposer} />
-
-      <ComposerPanel
-        preset={preset}
-        open={composerOpen}
-        onOpenChange={setComposerOpen}
-        accounts={accounts.data ?? []}
-      />
-    </div>
+    </ComposerContext.Provider>
   )
 }

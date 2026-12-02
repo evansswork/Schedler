@@ -18,6 +18,7 @@ import { queryKeys } from '@/lib/queryKeys'
 
 import { AccountPicker } from './AccountPicker'
 import { accountWarnings, apiOverrides, nextTimes, submitError, type ComposerValues } from './logic'
+import type { ComposerPreset } from './context'
 import { SchedulePicker } from './SchedulePicker'
 import { SourceInput } from './SourceInput'
 import { VideoRow } from './VideoRow'
@@ -43,9 +44,6 @@ function savedValues(): ComposerValues {
   // Drafts saved before schedule modes existed have no `mode`.
   return { ...emptyValues(), ...readJson<Partial<ComposerValues>>(DRAFT_KEY, {}) }
 }
-
-/** "Isi slot": open the composer on these accounts at this time (UTC ISO). */
-export type ComposerPreset = { accountIds: string[]; at: string }
 
 type Props = {
   open: boolean
@@ -83,13 +81,23 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accountIds))
   }, [rows, accountIds, mode])
 
-  const presetTime = preset ? toWibInput(new Date(preset.at)) : null
+  const presetTime = preset?.at ? toWibInput(new Date(preset.at)) : null
   useEffect(() => {
     if (!open || !preset) return
     form.setValue('accountIds', preset.accountIds)
-    form.setValue('mode', 'exact')
-    if (form.getValues('rows').length) form.setValue('rows.0.time', toWibInput(new Date(preset.at)))
-  }, [open, preset, form])
+    const at = preset.at ? toWibInput(new Date(preset.at)) : null
+    form.setValue('mode', at ? 'exact' : 'slot')
+    const current = form.getValues('rows')
+    if (preset.media && !current.some((r) => r.mediaId === preset.media?.id)) {
+      append({
+        mediaId: preset.media.id,
+        caption: preset.caption ?? '',
+        time: at ?? nextTimes(1, new Date(), current.at(-1)?.time)[0] ?? '',
+        captionTouched: true,
+        overrides: preset.title ? { youtube: { title: preset.title } } : undefined,
+      })
+    } else if (at && current.length) form.setValue('rows.0.time', at)
+  }, [open, preset, form, append])
 
   // Prefill each caption from TikTok once it is known, unless the owner already typed one.
   useEffect(() => {
@@ -173,9 +181,11 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
         <SheetHeader className="border-b px-4 py-3">
           <SheetTitle className="text-base font-medium">Buat post</SheetTitle>
           <SheetDescription className="text-[13px]">
-            {preset
-              ? `Isi slot ${formatWIB(preset.at)}. Tempel link TikTok atau upload MP4.`
-              : 'Tempel link TikTok atau upload MP4, pilih akun dan waktunya.'}
+            {preset?.media
+              ? 'Duplikat post: ubah caption, akun atau jadwalnya, lalu Jadwalkan.'
+              : preset?.at
+                ? `Isi slot ${formatWIB(preset.at)}. Tempel link TikTok atau upload MP4.`
+                : 'Tempel link TikTok atau upload MP4, pilih akun dan waktunya.'}
           </SheetDescription>
         </SheetHeader>
 

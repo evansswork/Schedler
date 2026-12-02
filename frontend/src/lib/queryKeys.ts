@@ -9,6 +9,8 @@ export const queryKeys = {
   targetsRange: (start: string, end: string) => ['targets', 'range', start, end] as const,
   allTargets: ['targets'] as const,
   health: ['health'] as const,
+  templates: ['templates'] as const,
+  activity: ['activity'] as const,
   bufferChannels: ['buffer-channels'] as const,
   ytCategories: ['yt-categories'] as const,
   slotsFree: (accountIds: string[], end: string) => ['slots-free', accountIds, end] as const,

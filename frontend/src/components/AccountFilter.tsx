@@ -1,4 +1,4 @@
-import type { ComposerPreset } from '@/features/composer/ComposerPanel'
+import type { ComposerPreset } from '@/features/composer/context'
 import type { Account } from '@/lib/api'
 import { cn } from '@/lib/utils'
 

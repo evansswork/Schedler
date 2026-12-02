@@ -181,6 +181,15 @@ class Setting(SQLModel, table=True):
     value: str | None = None
 
 
+class CaptionTemplate(SQLModel, table=True):
+    """Saved caption or hashtag block, inserted from the composer and the edit dialog."""
+
+    id: str = Field(default_factory=new_id, primary_key=True)
+    name: str
+    text: str
+    created_at: datetime = _created()
+
+
 class Notification(SQLModel, table=True):
     """Telegram outbox: rows are written with the change they describe, sent by a job."""
 
