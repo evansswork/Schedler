@@ -5,75 +5,80 @@ import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CancelButton, RetryButton } from '@/features/targets/actions'
-import { CANCELLABLE } from '@/features/targets/status'
+import { RescheduleButton } from '@/features/targets/RescheduleButton'
+import { CANCELLABLE, RESCHEDULABLE } from '@/features/targets/status'
 import type { Target } from '@/lib/api'
-import { formatWIB } from '@/lib/format'
+import { formatWIB, timeWIB } from '@/lib/format'
 
-/** One post in Antrian: a table row on desktop, a card on phones. */
-export function TargetRow({ t }: { t: Target }) {
-  return (
-    <li className="grid grid-cols-[48px_1fr_auto] gap-3 px-4 py-3 md:grid-cols-[48px_1fr_140px_220px_110px_120px] md:items-center">
-      {t.media.public_url ? (
+function Thumb({ t }: { t: Target }) {
+  const box = 'h-20 w-[45px] shrink-0 rounded-lg'
+  if (t.media.public_url)
+    return (
+      <a
+        href={t.media.public_url}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Putar video"
+        className={`${box} bg-muted relative overflow-hidden`}
+      >
         <video
           src={t.media.public_url}
           preload="metadata"
           muted
-          className="bg-muted h-16 w-12 rounded-md object-cover"
+          className="size-full object-cover"
           aria-hidden
         />
-      ) : t.media.status === 'deleted' ? (
-        <span
-          className="bg-muted text-muted-foreground flex h-16 w-12 items-center justify-center rounded-md"
-          title="File videonya sudah dihapus otomatis"
-        >
-          <Film aria-hidden className="size-4" />
+        <span className="absolute inset-0 flex items-center justify-center bg-black/15 opacity-90">
+          <Play aria-hidden className="size-4 fill-white text-white drop-shadow" />
         </span>
-      ) : (
-        <Skeleton className="h-16 w-12 rounded-md" />
-      )}
-      <div className="min-w-0 space-y-1">
-        <p className="truncate" title={t.caption}>
-          {t.caption || <span className="text-muted-foreground">Tanpa caption</span>}
-        </p>
-        {t.last_error_human && <p className="text-destructive text-[13px]">{t.last_error_human}</p>}
-        <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] md:hidden">
-          <span className="inline-flex items-center gap-1.5">
+      </a>
+    )
+  if (t.media.status === 'deleted')
+    return (
+      <span
+        className={`${box} bg-muted text-muted-foreground flex items-center justify-center`}
+        title="File videonya sudah dihapus otomatis"
+      >
+        <Film aria-hidden className="size-4" />
+      </span>
+    )
+  return <Skeleton className={box} />
+}
+
+/** One post in Antrian, inside its day group: time first, then account, status and caption. */
+export function TargetRow({ t }: { t: Target }) {
+  return (
+    <li className="hover:bg-accent/50 flex gap-3 px-3 py-3 transition-colors sm:px-4">
+      <Thumb t={t} />
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <time
+            dateTime={t.scheduled_at}
+            title={formatWIB(t.scheduled_at)}
+            className="text-[17px] leading-6 font-semibold tracking-tight tabular-nums"
+          >
+            {timeWIB(t.scheduled_at)}
+          </time>
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium">
             <PlatformDot platform={t.account.platform} />
             {t.account.label}
           </span>
-          <span className="tabular-nums">{formatWIB(t.scheduled_at)}</span>
           <StatusBadge status={t.status} route={t.account.route} />
+        </div>
+        <p className="line-clamp-2 text-[13px] leading-5" title={t.caption}>
+          {t.caption || <span className="text-muted-foreground">Tanpa caption</span>}
         </p>
+        {t.last_error_human && <p className="text-destructive text-[13px]">{t.last_error_human}</p>}
       </div>
-      <span className="hidden items-center gap-1.5 md:inline-flex">
-        <PlatformDot platform={t.account.platform} />
-        {t.account.label}
-      </span>
-      <span className="hidden tabular-nums md:block">{formatWIB(t.scheduled_at)}</span>
-      <span className="hidden md:block">
-        <StatusBadge status={t.status} route={t.account.route} />
-      </span>
-      <div className="flex items-center justify-end gap-1">
+      <div className="flex shrink-0 items-start gap-0.5">
+        {RESCHEDULABLE.includes(t.status) && <RescheduleButton target={t} />}
         {t.status === 'failed' && <RetryButton target={t} compact />}
-        {t.published_url ? (
+        {t.published_url && (
           <Button asChild variant="ghost" size="icon-lg">
             <a href={t.published_url} target="_blank" rel="noreferrer" aria-label="Buka post">
               <ExternalLink aria-hidden />
             </a>
           </Button>
-        ) : (
-          t.media.public_url && (
-            <Button asChild variant="ghost" size="icon-lg">
-              <a
-                href={t.media.public_url}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Putar video"
-              >
-                <Play aria-hidden />
-              </a>
-            </Button>
-          )
         )}
         {CANCELLABLE.includes(t.status) && <CancelButton target={t} />}
       </div>

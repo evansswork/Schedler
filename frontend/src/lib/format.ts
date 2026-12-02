@@ -20,6 +20,11 @@ export function formatWIB(iso: string): string {
   return `${dateParts.format(d)} · ${timeParts.format(d).replace(':', '.')} WIB`
 }
 
+/** "19.30" */
+export function timeWIB(iso: string): string {
+  return timeParts.format(new Date(iso)).replace(':', '.')
+}
+
 /** Value for <input type="datetime-local"> showing `d` in WIB: "2026-11-24T19:00". */
 export function toWibInput(d: Date): string {
   const wib = new Date(d.getTime() + 7 * 3600_000)

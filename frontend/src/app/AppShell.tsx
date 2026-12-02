@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { LogOut, Plus, Settings } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
+import { Logo } from '@/components/Logo'
 import { PlatformDot } from '@/components/PlatformDot'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -51,7 +52,9 @@ export function AppShell({ me }: { me: Me }) {
       )}
       <div className="flex flex-1">
         <aside className="bg-sidebar hidden w-60 shrink-0 flex-col border-r lg:flex">
-          <div className="px-4 py-4 font-medium">Schedler</div>
+          <div className="px-4 py-4">
+            <Logo />
+          </div>
           <div className="px-3">
             <Button size="lg" className="w-full justify-start" onClick={openComposer}>
               <Plus aria-hidden /> Buat post
@@ -67,8 +70,9 @@ export function AppShell({ me }: { me: Me }) {
                   href={pageHref(p)}
                   aria-current={page === p ? 'page' : undefined}
                   className={cn(
-                    'hover:bg-accent flex h-9 items-center gap-2 rounded-md px-2.5',
-                    page === p && 'bg-accent font-medium',
+                    'hover:bg-accent text-muted-foreground hover:text-foreground flex h-9 items-center gap-2.5 rounded-md px-2.5 transition-colors',
+                    page === p &&
+                      'bg-primary/10 text-primary hover:bg-primary/10 hover:text-primary font-medium',
                   )}
                 >
                   <Icon aria-hidden className="size-4" /> {PAGES[p]}
@@ -128,8 +132,11 @@ export function AppShell({ me }: { me: Me }) {
         </aside>
 
         <div className="min-w-0 flex-1 pb-16 lg:pb-0">
-          <header className="flex h-14 items-center justify-between gap-3 border-b px-4 lg:px-6">
-            <h1 className="text-xl font-medium">{PAGES[page]}</h1>
+          <header className="bg-background/95 sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 lg:px-6">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Logo mark className="lg:hidden" />
+              <h1 className="truncate text-xl font-semibold tracking-tight">{PAGES[page]}</h1>
+            </div>
             <div className="flex items-center gap-1">
               <HealthPill />
               <Button asChild variant="ghost" size="icon-lg" className="size-11 lg:hidden">

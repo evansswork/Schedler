@@ -65,7 +65,9 @@ Validation: inline, never blocking typing. Blocking errors only on submit (e.g. 
 ### 3.3 Antrian
 
 - Tabs: `Terjadwal`, `Menunggu slot Buffer`, `Sedang diproses`, `Tayang`, `Gagal`, `Draft`, `Manual`.
-- Table (desktop) or cards (phone): thumbnail, caption, account, time (WIB), status badge, actions (Edit, Batalkan, Coba lagi, Buka post).
+- Three numbers on top (Terjadwal, Tayang hari ini, Gagal); each opens its tab.
+- Posts grouped by WIB day ("Hari ini", "Besok", "Kemarin" or the date). Each row: 9:16 thumbnail (tap to play), time, account, status badge, caption, actions (Ubah jadwal, Batalkan, Coba lagi, Buka post).
+- **Ubah jadwal:** dialog with a WIB date-time field and the account's next 3 free slots as one-tap choices; a post already in Buffer is moved there too.
 - Bulk select → reschedule / cancel.
 
 ### 3.4 Perlu perhatian
@@ -86,13 +88,14 @@ Groups: Telegram (bot token, chat id, "Kirim tes"), Storage (R2 / Lokal, usage),
 
 ## 4. Visual system
 
-- **Type:** Inter (UI) at 14 px base, 13 px meta, 20/16 px headings. Two weights: 400 and 500.
+- **Type:** Inter (UI) at 14 px base, 13 px meta, 20/16 px headings. Weights 400 and 500; 600 for page titles, day headers and big numbers.
 - **Radius:** 8 px controls, 12 px cards, full-round chips.
 - **Spacing:** 4 px grid; 16 px card padding; 24 px section gap.
-- **Neutral palette:** slate-based (Tailwind `slate`), light and dark.
-- **Accent:** indigo-600 (light) / indigo-400 (dark) for primary actions only.
+- **Brand:** a play-button mark in a rounded square (`components/Logo.tsx`, `public/favicon.svg`).
+- **Neutral palette:** warm (Tailwind `stone`), light and dark; the light background is a warm off-white with white cards.
+- **Accent:** orange-700 (light) / orange-400 (dark) for primary actions and the active menu item only.
 - **Platform colors** (dots and badges only, never large fills): IG `#E1306C`, YouTube `#FF0033`, TikTok `#25F4EE` + `#FE2C55` dual dot. Always pair color with an icon or label (accessibility).
-- **Status colors:** Terjadwal = indigo, Tayang = green, Menunggu = amber, Gagal = red, Draft = slate, Manual = violet.
+- **Status colors:** Terjadwal = indigo, Tayang = green, Menunggu = yellow (kept apart from the orange accent), Gagal = red, Draft = stone, Manual = violet.
 - **Icons:** lucide-react.
 - **Motion:** 150 to 200 ms ease-out for panels; respect `prefers-reduced-motion`.
 - **Dark mode:** follows the system, plus a manual toggle; every token defined for both.

@@ -14,7 +14,7 @@ A calm, dense, fast tool for someone who schedules 25 videos a day. Think Linear
 ## Rules
 
 **Hierarchy**
-- One primary action per view (indigo button). Everything else is secondary/ghost.
+- One primary action per view (brand orange button). Everything else is secondary/ghost.
 - Max 3 text levels per card: title (14/500), body (14/400), meta (13/400 muted).
 - Numbers that matter (quota, slots, counts) use `tabular-nums`.
 
@@ -30,7 +30,7 @@ A calm, dense, fast tool for someone who schedules 25 videos a day. Think Linear
 - Both themes are designed, not inverted: check dark mode on every screen.
 
 **Typography**
-- Inter, two weights (400/500). No all-caps except tiny section labels (11 px, tracking-wide, muted).
+- Inter, 400/500 for text, 600 only for page titles, day headers and big numbers. No all-caps except tiny section labels (11 px, tracking-wide, muted).
 - Sentence case for everything. Truncate with ellipsis + tooltip; never wrap chips.
 
 **States (every component has all of them)**
