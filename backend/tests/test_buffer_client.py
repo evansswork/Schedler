@@ -67,6 +67,7 @@ async def test_create_post_returns_the_buffer_id(http: respx.MockRouter) -> None
         ("create_limit.json", "youtube", ErrorKind.wait),
         ("create_tiktok_domain.json", "tiktok", ErrorKind.manual),
         ("create_tiktok_domain.json", "youtube", ErrorKind.retryable),
+        ("create_ig_personal.json", "instagram", ErrorKind.reconnect),
     ],
 )
 async def test_create_post_errors_are_classified(
