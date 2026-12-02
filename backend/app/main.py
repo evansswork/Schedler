@@ -36,6 +36,8 @@ def create_app() -> FastAPI:
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )
     logging.getLogger("apscheduler").setLevel(logging.WARNING)  # logs every 30 s run otherwise
+    # httpx logs full request URLs at INFO, and Telegram's URL carries the bot token.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     app = FastAPI(title="Schedler", lifespan=lifespan)
     app.add_middleware(
         SessionMiddleware,
