@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## Unreleased
 
+### Fixed
+- TikTok downloads from the VPS: "IP address is blocked" is now treated as a temporary limit and retried (20 s, 1 min, 2 min) instead of failing as "pengunduh bermasalah"
+
 ### Added
 - Composer "Sekarang" (default): post right away, due 2 minutes from now; numbered steps and big option cards
 - Settings on the web (ADR-010): mode uji on/off with confirmation, Buffer API key, Telegram token + chat ID (each checked before saving) and the dashboard password; stored encrypted, override `.env`

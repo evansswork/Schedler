@@ -1,6 +1,7 @@
 """Download the owner's own TikTok videos with yt-dlp (see the platform-apis skill)."""
 
 import asyncio
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,13 +13,22 @@ from yt_dlp.utils import DownloadError
 
 from app.core.errors import DomainError
 
+logger = logging.getLogger(__name__)
+
 TIKTOK_HOSTS = {"tiktok.com", "www.tiktok.com", "m.tiktok.com", "vm.tiktok.com", "vt.tiktok.com"}
 FORMAT = "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b"
 PROGRESS_STEP = 5
 
 _PRIVATE = "Videonya private atau sudah dihapus dari TikTok."
 _GEO = "Videonya diblokir di negara server. Upload MP4-nya langsung."
-_RATE = "TikTok lagi membatasi unduhan. Coba lagi beberapa menit lagi atau upload MP4-nya."
+_RATE = (
+    "TikTok lagi membatasi unduhan dari server (sudah dicoba beberapa kali). "
+    "Tempel link-nya lagi beberapa menit lagi, atau upload MP4-nya."
+)
+RETRYABLE = {"ytdlp_rate_limited"}
+# TikTok blocks datacenter IPs on and off; the same link usually works a minute later.
+RETRY_WAITS_S = (20, 60, 120)
+sleep = asyncio.sleep  # tests replace this
 # (substring in the yt-dlp error, code, human message). First match wins, so the geo
 # rules must precede "not available" ("Not available in your region").
 _ERROR_MAP = [
@@ -26,6 +36,7 @@ _ERROR_MAP = [
     ("country", "ytdlp_geo_blocked", _GEO),
     ("geo", "ytdlp_geo_blocked", _GEO),
     ("429", "ytdlp_rate_limited", _RATE),
+    ("ip address is blocked", "ytdlp_rate_limited", _RATE),
     ("private", "ytdlp_private", _PRIVATE),
     ("not available", "ytdlp_private", _PRIVATE),
     ("removed", "ytdlp_private", _PRIVATE),
@@ -95,6 +106,17 @@ def _download_sync(url: str, dest: Path, on_progress: Callable[[int], None]) -> 
 
 
 async def download_tiktok(url: str, dest: Path, on_progress: Callable[[int], None]) -> Downloaded:
-    """Download `url` to `dest` (extension is set by yt-dlp; usually .mp4)."""
+    """Download `url` to `dest` (extension is set by yt-dlp; usually .mp4).
+
+    Rate limits and TikTok's on-and-off IP blocks are retried after 20 s, 1 and 2 min."""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    return await asyncio.to_thread(_download_sync, validate_tiktok_url(url), dest, on_progress)
+    url = validate_tiktok_url(url)
+    for wait in (*RETRY_WAITS_S, None):
+        try:
+            return await asyncio.to_thread(_download_sync, url, dest, on_progress)
+        except DomainError as err:
+            if err.code not in RETRYABLE or wait is None:
+                raise
+            logger.info("download blocked (%s), retrying in %ss", err.code, wait)
+            await sleep(wait)
+    raise AssertionError("unreachable")

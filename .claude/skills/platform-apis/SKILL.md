@@ -64,6 +64,8 @@ Source: https://developers.buffer.com (read 2026-11-27); checked live on 2026-11
 - Errors to map: private/removed video, region block, rate limit (429), extractor broken. For "extractor broken", suggest the update action plus MP4 upload.
 - Keep yt-dlp updated (daily job). Pin the minimum version in `pyproject.toml`, not the maximum.
 
+- From the VPS (datacenter IP), TikTok intermittently answers `Your IP address is blocked from accessing this post` (seen 2026-12-02; the same link worked a minute later). It is mapped to `ytdlp_rate_limited` and retried after 20 s, 1 min and 2 min before failing.
+
 ## Telegram
 
 - `POST https://api.telegram.org/bot<token>/sendMessage` with `chat_id`, `text`, `parse_mode=HTML`, `disable_web_page_preview=true`.
