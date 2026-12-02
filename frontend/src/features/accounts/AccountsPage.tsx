@@ -14,6 +14,7 @@ import { queryKeys } from '@/lib/queryKeys'
 import { cn } from '@/lib/utils'
 
 import { BufferDialog } from './BufferDialog'
+import { ConnectGuide } from './ConnectGuide'
 import { CategorySelect } from './CategorySelect'
 import { SlotEditor } from './SlotEditor'
 import { TokenDialog } from './TokenDialog'
@@ -153,15 +154,18 @@ export function AccountsPage({ onShowQueue }: { onShowQueue: (accountId: string)
       </p>
     )
   return (
-    <ul className="grid gap-4 xl:grid-cols-2">
-      {accounts.data.map((a) => (
-        <AccountCard
-          key={a.id}
-          account={a}
-          meter={meters.get(a.id)}
-          onShowQueue={() => onShowQueue(a.id)}
-        />
-      ))}
-    </ul>
+    <div className="grid gap-4 xl:grid-cols-2">
+      <ConnectGuide accounts={accounts.data} />
+      <ul className="contents">
+        {accounts.data.map((a) => (
+          <AccountCard
+            key={a.id}
+            account={a}
+            meter={meters.get(a.id)}
+            onShowQueue={() => onShowQueue(a.id)}
+          />
+        ))}
+      </ul>
+    </div>
   )
 }

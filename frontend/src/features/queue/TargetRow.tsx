@@ -6,7 +6,7 @@ import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { RetryButton } from '@/features/targets/actions'
-import { EditDialog } from '@/features/targets/EditDialog'
+import { PostEditDialog } from '@/features/targets/PostEditDialog'
 import { PreviewDialog } from '@/features/targets/PreviewDialog'
 import { RescheduleDialog } from '@/features/targets/RescheduleDialog'
 import { RESCHEDULABLE, youtubeTitle } from '@/features/targets/status'
@@ -149,7 +149,7 @@ export function TargetRow({ t, selected = false, onSelect }: Props) {
         <TargetMenu target={t} />
       </div>
       <RescheduleDialog targets={[t]} open={open === 'move'} onOpenChange={close} />
-      {editable && <EditDialog target={t} open={open === 'edit'} onOpenChange={close} />}
+      {editable && <PostEditDialog target={t} open={open === 'edit'} onOpenChange={close} />}
       <PreviewDialog target={t} open={open === 'preview'} onOpenChange={close} />
     </li>
   )

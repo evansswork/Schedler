@@ -103,7 +103,11 @@ Validation: inline, never blocking typing. Blocking errors only on submit (e.g. 
 
 ### 3.6 Pengaturan
 
-Groups: Template caption (add/delete; inserted with the "Template" button in the composer and the edit dialog), Telegram (bot token, chat id, "Kirim tes"), Storage (R2 / Lokal, usage), Keamanan (ganti password), Sistem (DRY_RUN toggle shown loudly, yt-dlp version + "Update sekarang", Buffer API usage today).
+Groups: **Mode posting** (big card: Mode uji ↔ Posting beneran, going live asks first; ADR-010), **Buffer** (paste API key → checked → stored encrypted, shows only the last 4 characters), **Telegram** (bot token + chat ID, checked with getMe, "Kirim tes"), Template caption, Sistem (yt-dlp version + "Update sekarang"), Storage & Buffer usage, Tampilan, **Password dashboard** (current + new) with Keluar.
+
+Akun & slot opens with "Sambungkan akun dalam 3 langkah" (connect channels in Buffer → paste the API key → pick a channel per account) until every account is connected.
+
+Edit post (from Antrian text, ⋯ menu or a calendar chip): one dialog with a tab per account of that post; YouTube = judul + deskripsi, Instagram/TikTok = caption; "Pakai … ini untuk semua akun"; only changed accounts are saved.
 
 ## 4. Visual system
 

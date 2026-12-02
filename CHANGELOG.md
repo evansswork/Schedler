@@ -5,6 +5,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## Unreleased
 
 ### Added
+- Settings on the web (ADR-010): mode uji on/off with confirmation, Buffer API key, Telegram token + chat ID (each checked before saving) and the dashboard password; stored encrypted, override `.env`
+- "Sambungkan akun dalam 3 langkah" guide on Akun & slot
+- Edit post per platform: one dialog with a tab per account (YouTube title + description, Instagram and TikTok caption), also from calendar chips; `GET /targets?post_id=`
 - Beranda (new home): greeting, paste bar, "Tayang berikutnya" hero with live countdown, 7-day chart, today's slot grid with "+ Isi"
 - Paste TikTok links anywhere (Ctrl/⌘+V) to open the composer with them
 - Antrian List / Grid toggle; Grid shows big vertical thumbnails and empty-slot cards
@@ -49,6 +52,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## 0.1.0 (pending acceptance)
 
 ### Added
+- Settings on the web (ADR-010): mode uji on/off with confirmation, Buffer API key, Telegram token + chat ID (each checked before saving) and the dashboard password; stored encrypted, override `.env`
+- "Sambungkan akun dalam 3 langkah" guide on Akun & slot
+- Edit post per platform: one dialog with a tab per account (YouTube title + description, Instagram and TikTok caption), also from calendar chips; `GET /targets?post_id=`
 - Beranda (new home): greeting, paste bar, "Tayang berikutnya" hero with live countdown, 7-day chart, today's slot grid with "+ Isi"
 - Paste TikTok links anywhere (Ctrl/⌘+V) to open the composer with them
 - Antrian List / Grid toggle; Grid shows big vertical thumbnails and empty-slot cards

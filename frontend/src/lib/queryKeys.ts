@@ -10,6 +10,7 @@ export const queryKeys = {
   allTargets: ['targets'] as const,
   health: ['health'] as const,
   templates: ['templates'] as const,
+  config: ['config'] as const,
   activity: ['activity'] as const,
   bufferChannels: ['buffer-channels'] as const,
   ytCategories: ['yt-categories'] as const,

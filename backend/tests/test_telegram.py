@@ -170,7 +170,7 @@ def test_test_message_endpoint(
 ) -> None:
     res = auth_client.post("/api/v1/settings/telegram/test")
     assert res.status_code == 409
-    assert "TELEGRAM_BOT_TOKEN" in res.json()["error"]["message"]
+    assert "Pengaturan" in res.json()["error"]["message"]
 
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "bot-token")
     monkeypatch.setenv("TELEGRAM_CHAT_ID", "42")

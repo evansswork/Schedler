@@ -65,6 +65,7 @@ EventLog
 
 Setting
   key, value_enc?, value?    # runtime settings editable in UI (non-secret or encrypted)
+                             # "env.<field>" rows (encrypted) override .env: dry_run, telegram_*, buffer_api_keys, admin_password_hash (ADR-010)
 
 Notification                 # Telegram outbox; also the "Aktivitas" feed (kept, never deleted)
   id, text, created_at, sent_at?

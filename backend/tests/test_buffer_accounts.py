@@ -45,7 +45,7 @@ def test_lists_channels(auth_client: TestClient, http: respx.MockRouter) -> None
 def test_channels_need_a_key(auth_client: TestClient) -> None:
     res = auth_client.get("/api/v1/accounts/buffer-channels")
     assert res.status_code == 409
-    assert "BUFFER_API_KEYS" in res.json()["error"]["message"]
+    assert "Pengaturan" in res.json()["error"]["message"]
 
 
 @pytest.mark.usefixtures("buffer_key")

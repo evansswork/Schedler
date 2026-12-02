@@ -58,7 +58,7 @@ async def send(text: str) -> None:
 def _human(status: int, body: dict[str, Any]) -> str:
     description = str(body.get("description", ""))
     if status == 401:
-        return "Token bot Telegram salah. Cek TELEGRAM_BOT_TOKEN di .env."
+        return "Token bot Telegram salah. Cek lagi token dari @BotFather di Pengaturan."
     if "chat not found" in description.lower():
         return "Chat Telegram nggak ditemukan. Cek TELEGRAM_CHAT_ID dan kirim /start ke bot dulu."
     if status == 403:
@@ -70,10 +70,26 @@ async def send_test() -> None:
     if not configured():
         raise DomainError(
             "telegram_not_configured",
-            "Isi TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID di .env, lalu restart backend.",
+            "Isi token bot dan chat ID Telegram di Pengaturan dulu.",
             status_code=409,
         )
     try:
         await send("✅ Tes dari Schedler. Notifikasi Telegram sudah jalan.")
     except TelegramError as err:
         raise DomainError("telegram_failed", err.human, status_code=502, detail=err.raw) from err
+
+
+async def check_token(token: str) -> str:
+    """getMe: returns the bot's @username, or raises DomainError with the reason."""
+    try:
+        async with httpx.AsyncClient(timeout=TIMEOUT_S) as http:
+            res = await http.get(f"{API}/bot{token}/getMe")
+    except httpx.TransportError as exc:
+        raise DomainError("telegram_unreachable", "Telegram nggak bisa dihubungi.", 502) from exc
+    try:
+        body = res.json()
+    except ValueError:
+        body = {}
+    if not (res.is_success and body.get("ok")):
+        raise DomainError("telegram_token_invalid", _human(res.status_code, body), 422)
+    return str(body["result"].get("username", ""))

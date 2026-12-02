@@ -26,7 +26,7 @@ import { formatWIB } from '@/lib/format'
 import { queryKeys } from '@/lib/queryKeys'
 
 import { CancelDialog } from './actions'
-import { EditDialog } from './EditDialog'
+import { PostEditDialog } from './PostEditDialog'
 import { CANCELLABLE, RESCHEDULABLE } from './status'
 
 // Buffer needs a due time slightly ahead; IG direct publishes on the next job run either way.
@@ -90,7 +90,7 @@ export function TargetMenu({ target }: { target: Target }) {
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-      <EditDialog target={target} open={open === 'edit'} onOpenChange={close} />
+      <PostEditDialog target={target} open={open === 'edit'} onOpenChange={close} />
       <PostNowDialog target={target} open={open === 'now'} onOpenChange={close} />
       <CancelDialog targets={[target]} open={open === 'cancel'} onOpenChange={close} />
     </>
