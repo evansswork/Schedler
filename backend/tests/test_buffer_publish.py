@@ -329,6 +329,11 @@ def test_payload_per_platform(session: Session, media: MediaAsset) -> None:
     assert data["metadata"]["youtube"]["title"] == "Judul sendiri"
     assert data["metadata"]["youtube"]["type"] == "regularVideo"
 
+    ig = linked(session, "IG #1", Platform.ig)
+    with time_machine.travel(T - timedelta(days=1), tick=False):
+        data = BufferPublisher(ig, settings).payload(target, media)
+    assert data["metadata"] == {"instagram": {"type": "reel", "shouldShareToFeed": True}}
+
     tiktok = linked(session, "TikTok", Platform.tiktok)
     with time_machine.travel(T - timedelta(days=1), tick=False):
         data = BufferPublisher(tiktok, settings).payload(target, media)

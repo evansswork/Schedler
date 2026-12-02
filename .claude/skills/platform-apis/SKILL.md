@@ -50,6 +50,7 @@ Source: https://developers.buffer.com (read 2026-11-27); checked live on 2026-11
 - Create: `createPost(input: CreatePostInput!)` with `channelId`, `text`, `schedulingType: automatic`, `mode: customScheduled`, `dueAt` (ISO UTC, future), `assets: [{video: {url}}]` (`thumbnailUrl` is rejected), `metadata`. Result union: `... on PostActionSuccess { post { id } }`, `... on MutationError { message }`.
   - YouTube: `metadata.youtube { title (required), type: short | regularVideo, categoryId (required), privacy, madeForKids, notifySubscribers }`. Categories: 1, 2, 10, 15, 17, 19, 20, 22–29 (see `services/accounts.YT_CATEGORIES`).
   - TikTok: `metadata.tiktok { title }` is for photo posts only; we send no metadata. No privacy field.
+  - Instagram (ADR-009): `metadata.instagram { type: reel, shouldShareToFeed: true }`; both fields are required (`PostType!`, `Boolean!`) on `InstagramPostMetadataInput`. Service value `instagram`.
 - Read: `post(input: {id}) { id status externalLink }`. Status values `buffer` (scheduled), `sending`, `sent`, `error`, `draft`: **verify live** (docs examples also use `scheduled`).
 - Edit: `editPost(input: {id, dueAt})`; delete: `deletePost(input: {id})` (`PostNotDeletableError` when already sent).
 - Media: public, direct, stable HTTPS URL reachable until Buffer publishes (R2 public URL works). Do not clean it up early.

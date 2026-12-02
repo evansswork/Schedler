@@ -39,11 +39,12 @@ function AccountCard({ account }: { account: Account }) {
             <span className={status.tone}>{status.text}</span>
           </p>
         </div>
-        {ig ? (
-          <TokenDialog account={account} reconnect={account.connected} />
-        ) : (
+        <div className="flex flex-wrap gap-2">
+          {account.platform === 'ig' && (
+            <TokenDialog account={account} reconnect={ig && account.connected} />
+          )}
           <BufferDialog account={account} />
-        )}
+        </div>
       </div>
       {account.platform === 'youtube' && <CategorySelect account={account} />}
       <SlotEditor account={account} />

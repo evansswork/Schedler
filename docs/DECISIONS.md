@@ -32,3 +32,8 @@ Short records of decisions already made with the owner. Do not reopen them witho
 ## ADR-008: Python 3.14 (2026-11-22)
 **Decision:** Use Python 3.14 locally and in the production image (`python:3.14-slim`), replacing the earlier 3.12 target.
 **Why:** The owner's Mac already has Homebrew `python@3.14`; one version everywhere avoids local/VPS drift.
+
+## ADR-009: Instagram may also go through Buffer (2026-12-02)
+**Decision:** An IG account can be linked to a Buffer Instagram channel instead of a Meta token. Linking a Buffer channel moves the account to the `buffer` route; pasting a Meta token moves it back to `ig_direct`. The owner is trying the Buffer route first ("coba dulu").
+**Why:** Faster to set up than a Meta app. ADR-001's direct route stays supported and remains the default for new accounts.
+**Trade-off:** An Instagram channel uses one of Buffer's 3 free channels, so YouTube #2 or TikTok may not fit; Buffer's 10-posts-per-channel queue applies.
