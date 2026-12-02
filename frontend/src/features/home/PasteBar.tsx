@@ -63,7 +63,7 @@ export function PasteBar() {
             disabled={paste.isPending}
             className="h-10 flex-1 rounded-xl px-4 sm:flex-none"
           >
-            {paste.isPending ? 'Mengunduh…' : 'Jadwalkan otomatis'}
+            {paste.isPending ? 'Mengunduh…' : 'Buat post'}
           </Button>
         </div>
       </form>

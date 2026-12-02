@@ -17,7 +17,14 @@ import { formatWIB, fromWibInput, toWibInput } from '@/lib/format'
 import { queryKeys } from '@/lib/queryKeys'
 
 import { AccountPicker } from './AccountPicker'
-import { accountWarnings, apiOverrides, nextTimes, submitError, type ComposerValues } from './logic'
+import {
+  accountWarnings,
+  apiOverrides,
+  nextTimes,
+  nowTimes,
+  submitError,
+  type ComposerValues,
+} from './logic'
 import type { ComposerPreset } from './context'
 import { SchedulePicker } from './SchedulePicker'
 import { SourceInput } from './SourceInput'
@@ -37,7 +44,7 @@ function readJson<T>(key: string, fallback: T): T {
 }
 
 function emptyValues(): ComposerValues {
-  return { rows: [], accountIds: readJson<string[]>(ACCOUNTS_KEY, []), mode: 'slot' }
+  return { rows: [], accountIds: readJson<string[]>(ACCOUNTS_KEY, []), mode: 'now' }
 }
 
 function savedValues(): ComposerValues {
@@ -89,7 +96,7 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
     if (preset.accountIds) form.setValue('accountIds', preset.accountIds)
     const at = preset.at ? toWibInput(new Date(preset.at)) : null
     if (at) form.setValue('mode', 'exact')
-    else if (preset.media || preset.added) form.setValue('mode', 'slot')
+    else if (preset.media) form.setValue('mode', 'slot')
     const known = new Set(form.getValues('rows').map((r) => r.mediaId))
     const added = (preset.added ?? []).filter((m) => !known.has(m.id))
     const times = nextTimes(added.length, new Date(), form.getValues('rows').at(-1)?.time)
@@ -145,7 +152,11 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
   const schedule = useMutation({
     mutationFn: (batch: PostBatch) => api<Target[]>('/posts', { method: 'POST', json: batch }),
     onSuccess: () => {
-      toast.success(`Beres! ${rows.length} video terjadwal.`)
+      toast.success(
+        mode === 'now'
+          ? `Beres! ${rows.length} video dikirim dalam beberapa menit.`
+          : `Beres! ${rows.length} video terjadwal.`,
+      )
       form.reset(emptyValues())
       localStorage.removeItem(DRAFT_KEY)
       void queryClient.invalidateQueries({ queryKey: queryKeys.allTargets })
@@ -159,13 +170,15 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
     const problem = submitError(values, media, new Date())
     setSubmitMessage(problem)
     if (problem || schedule.isPending) return
+    const soon = nowTimes(values.rows.length, new Date())
     schedule.mutate({
       account_ids: values.accountIds,
-      schedule_mode: values.mode,
-      items: values.rows.map((r) => ({
+      schedule_mode: values.mode === 'now' ? 'exact' : values.mode,
+      items: values.rows.map((r, i) => ({
         media_id: r.mediaId,
         caption: r.caption,
-        scheduled_at: values.mode === 'exact' ? fromWibInput(r.time) : null,
+        scheduled_at:
+          values.mode === 'exact' ? fromWibInput(r.time) : values.mode === 'now' ? soon[i] : null,
         overrides: apiOverrides(r),
       })),
     })
@@ -211,7 +224,7 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
 
           {fields.length > 0 && (
             <section aria-labelledby="videos-title" className="space-y-3">
-              <h3 id="videos-title" className="font-medium">
+              <h3 id="videos-title" className="text-muted-foreground text-[13px] font-medium">
                 Video <span className="text-muted-foreground tabular-nums">({fields.length})</span>
               </h3>
               <ul className="space-y-3">
@@ -266,7 +279,7 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
           <div className="flex items-center justify-between gap-3">
             <p className="text-muted-foreground text-[13px]">{summary}</p>
             <Button size="lg" onClick={submit} disabled={schedule.isPending}>
-              {schedule.isPending ? 'Menjadwalkan…' : 'Jadwalkan'}
+              {schedule.isPending ? 'Mengirim…' : mode === 'now' ? 'Posting sekarang' : 'Jadwalkan'}
             </Button>
           </div>
         </SheetFooter>

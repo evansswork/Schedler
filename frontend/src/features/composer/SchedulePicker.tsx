@@ -1,13 +1,23 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { api, type Account, type ScheduleMode } from '@/lib/api'
+import { CalendarDays, Sparkles, Zap, type LucideIcon } from 'lucide-react'
+
+import { api, type Account } from '@/lib/api'
 import { formatWIB } from '@/lib/format'
 import { queryKeys } from '@/lib/queryKeys'
+import { cn } from '@/lib/utils'
+
+import type { Mode } from './logic'
+
+const MODES: { value: Mode; label: string; note: string; icon: LucideIcon }[] = [
+  { value: 'now', label: 'Sekarang', note: 'Tayang ±2 menit lagi', icon: Zap },
+  { value: 'slot', label: 'Slot berikutnya', note: 'Isi jam kosong otomatis', icon: Sparkles },
+  { value: 'exact', label: 'Pilih waktu', note: 'Atur jam per video', icon: CalendarDays },
+]
 
 type Props = {
-  mode: ScheduleMode
-  onMode: (mode: ScheduleMode) => void
+  mode: Mode
+  onMode: (mode: Mode) => void
   accounts: Account[]
   accountIds: string[]
   count: number
@@ -33,26 +43,46 @@ export function SchedulePicker({ mode, onMode, accounts, accountIds, count }: Pr
 
   return (
     <section aria-labelledby="schedule-title" className="space-y-3">
-      <h3 id="schedule-title" className="font-medium">
-        Jadwal
+      <h3 id="schedule-title" className="font-display flex items-center text-[15px] font-bold">
+        <span className="bg-sunset font-display mr-2 inline-flex size-6 items-center justify-center rounded-full text-[12px] font-bold text-white">
+          3
+        </span>
+        Kapan diposting?
       </h3>
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        value={mode}
-        onValueChange={(v) => v && onMode(v as ScheduleMode)}
-        aria-label="Cara menjadwalkan"
-        className="w-full"
-      >
-        <ToggleGroupItem value="slot" className="h-9 flex-1">
-          Slot berikutnya (otomatis)
-        </ToggleGroupItem>
-        <ToggleGroupItem value="exact" className="h-9 flex-1">
-          Pilih waktu
-        </ToggleGroupItem>
-      </ToggleGroup>
+      <div role="radiogroup" aria-label="Kapan diposting" className="grid grid-cols-3 gap-2">
+        {MODES.map(({ value, label, note, icon: Icon }) => (
+          <button
+            key={value}
+            type="button"
+            role="radio"
+            aria-checked={mode === value}
+            onClick={() => onMode(value)}
+            className={cn(
+              'flex flex-col items-start gap-1.5 rounded-2xl border p-3 text-left transition-all',
+              mode === value
+                ? 'bg-sunset shadow-glow border-transparent text-white'
+                : 'bg-card hover:border-input hover:bg-accent',
+            )}
+          >
+            <Icon aria-hidden className={cn('size-5', mode !== value && 'text-primary')} />
+            <span className="text-[13px] leading-tight font-semibold">{label}</span>
+            <span
+              className={cn(
+                'text-[11px] leading-tight',
+                mode === value ? 'opacity-90' : 'text-muted-foreground',
+              )}
+            >
+              {note}
+            </span>
+          </button>
+        ))}
+      </div>
 
-      {mode === 'exact' ? (
+      {mode === 'now' ? (
+        <p className="text-muted-foreground text-[13px]">
+          Video dikirim ke semua akun yang dipilih begitu siap, sekitar 2 menit lagi.
+        </p>
+      ) : mode === 'exact' ? (
         <p className="text-muted-foreground text-[13px]">Atur waktu tayang di setiap video.</p>
       ) : count === 0 || accountIds.length === 0 ? (
         <p className="text-muted-foreground text-[13px]">

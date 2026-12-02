@@ -41,7 +41,18 @@ export function apiOverrides(row: Row): Record<string, Override> {
   }
   return out
 }
-export type ComposerValues = { rows: Row[]; accountIds: string[]; mode: ScheduleMode }
+/** 'now' is the composer's own mode: sent as exact times a couple of minutes from now. */
+export type Mode = ScheduleMode | 'now'
+export type ComposerValues = { rows: Row[]; accountIds: string[]; mode: Mode }
+
+const NOW_LEAD_MS = 2 * 60_000 // Buffer needs a due time slightly ahead
+
+/** "Sekarang": due in 2 minutes, one minute apart so the order is kept. */
+export function nowTimes(count: number, now: Date): string[] {
+  return Array.from({ length: count }, (_, i) =>
+    new Date(now.getTime() + NOW_LEAD_MS + i * 60_000).toISOString(),
+  )
+}
 
 const HOUR = 3600_000
 const TIKTOK_HOSTS = new Set([
@@ -91,7 +102,7 @@ export function submitError(
     return 'Ada video yang gagal diproses. Hapus dari daftar dulu.'
   if (values.rows.some((r) => hashtagCount(captionFor(r, 'ig')) > IG_MAX_HASHTAGS))
     return `Caption Instagram maksimal ${IG_MAX_HASHTAGS} hashtag.`
-  if (values.mode === 'slot') return null // the server picks the times
+  if (values.mode !== 'exact') return null // 'slot': the server picks; 'now': in 2 minutes
   if (values.rows.some((r) => !r.time)) return 'Isi waktu tayang untuk setiap video.'
   if (values.rows.some((r) => new Date(fromWibInput(r.time)) < now))
     return 'Ada waktu tayang yang sudah lewat. Pilih waktu yang akan datang.'

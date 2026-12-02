@@ -26,17 +26,27 @@ export function LoginPage() {
   const error = form.formState.errors.password?.message ?? login.error?.message
 
   return (
-    <main className="flex min-h-svh items-center justify-center p-4">
+    <main className="relative flex min-h-svh items-center justify-center overflow-hidden p-4">
+      <span
+        aria-hidden
+        className="bg-sunset-hero absolute -top-40 -left-40 size-[28rem] rounded-full opacity-40 blur-3xl"
+      />
+      <span
+        aria-hidden
+        className="bg-sunset-hero absolute -right-32 -bottom-40 size-[24rem] rounded-full opacity-30 blur-3xl"
+      />
       <form
         onSubmit={form.handleSubmit((v) => login.mutate(v))}
-        className="bg-card w-full max-w-sm space-y-5 rounded-xl border p-6 shadow-sm"
+        className="bg-card/80 shadow-glow-strong relative w-full max-w-sm space-y-6 rounded-3xl border p-7 backdrop-blur-xl"
       >
-        <div className="space-y-3">
-          <Logo mark />
+        <div className="space-y-4">
+          <Logo />
           <div className="space-y-1">
-            <h1 className="text-xl font-semibold tracking-tight">Masuk ke Schedler</h1>
+            <h1 className="font-display text-3xl font-extrabold tracking-tight">
+              <span className="text-sunset">Satu video,</span> semua platform.
+            </h1>
             <p className="text-muted-foreground text-[13px]">
-              Satu video, semua platform, tepat waktu.
+              Masuk untuk mengatur jadwal Instagram, YouTube dan TikTok.
             </p>
           </div>
         </div>
@@ -57,7 +67,12 @@ export function LoginPage() {
             </p>
           )}
         </div>
-        <Button type="submit" size="lg" className="w-full" disabled={login.isPending}>
+        <Button
+          type="submit"
+          size="lg"
+          className="h-11 w-full rounded-xl text-[15px]"
+          disabled={login.isPending}
+        >
           {login.isPending ? 'Masuk…' : 'Masuk'}
         </Button>
       </form>

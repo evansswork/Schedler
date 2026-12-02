@@ -56,8 +56,11 @@ export function SourceInput({ onAdded, startWith = 'link' }: Props) {
   return (
     <section aria-labelledby="source-title" className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 id="source-title" className="font-medium">
-          Sumber
+        <h3 id="source-title" className="font-display flex items-center text-[15px] font-bold">
+          <span className="bg-sunset font-display mr-2 inline-flex size-6 items-center justify-center rounded-full text-[12px] font-bold text-white">
+            1
+          </span>
+          Video
         </h3>
         <ToggleGroup
           type="single"
