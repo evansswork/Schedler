@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Search } from 'lucide-react'
+import { LayoutGrid, List, Search } from 'lucide-react'
 import { useState } from 'react'
 
 import { QUEUE_SEARCH_ID } from '@/app/shortcuts'
@@ -10,24 +10,41 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { hoursAhead, useFreeSlots } from '@/features/slots/useFreeSlots'
 import { CANCELLABLE } from '@/features/targets/status'
+import { EmptyArt } from '@/components/EmptyArt'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { queryKeys } from '@/lib/queryKeys'
 
 import { groupByDay, withSlots } from './logic'
 import { QueueStats } from './QueueStats'
+import { QueueDay, type QueueView } from './QueueDay'
 import { SelectionBar } from './SelectionBar'
-import { SlotRow } from './SlotRow'
 import { fetchTargets, TABS, type Tab, type TabSpec } from './tabs'
-import { TargetRow } from './TargetRow'
 
 type Props = PageFilter & { onCreate: () => void }
 
 const SLOT_DAYS = 7
+const VIEW_KEY = 'schedler.queue.view'
 
 export function QueuePage({ onCreate, accounts, accountId, onAccount, onFillSlot }: Props) {
   const [tab, setTabState] = useState<Tab>('scheduled')
   const [search, setSearch] = useState('')
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const [slotsEnd] = useState(() => hoursAhead(SLOT_DAYS))
+  const [view, setViewState] = useState<QueueView>(() => {
+    try {
+      return localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list'
+    } catch {
+      return 'list'
+    }
+  })
+  const setView = (v: QueueView) => {
+    setViewState(v)
+    try {
+      localStorage.setItem(VIEW_KEY, v)
+    } catch {
+      // remembered for this visit only
+    }
+  }
   const setTab = (t: Tab) => {
     setTabState(t)
     setPicked(new Set())
@@ -74,24 +91,41 @@ export function QueuePage({ onCreate, accounts, accountId, onAccount, onFillSlot
     })
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className={view === 'grid' ? 'max-w-6xl space-y-5' : 'max-w-4xl space-y-5'}>
       <AccountFilter accounts={accounts} value={accountId} onChange={onAccount} />
       <QueueStats tab={tab} onPick={setTab} accountId={accountId} />
-      <label className="relative block max-w-sm">
-        <span className="sr-only">Cari caption atau akun</span>
-        <Search
-          aria-hidden
-          className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
-        />
-        <Input
-          id={QUEUE_SEARCH_ID}
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Cari caption atau akun  ( / )"
-          className="h-9 pl-8"
-        />
-      </label>
+      <div className="flex items-center gap-2">
+        <label className="relative block min-w-0 flex-1 sm:max-w-sm">
+          <span className="sr-only">Cari caption atau akun</span>
+          <Search
+            aria-hidden
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
+          />
+          <Input
+            id={QUEUE_SEARCH_ID}
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari caption atau akun  ( / )"
+            className="h-9 pl-8"
+          />
+        </label>
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          value={view}
+          onValueChange={(v) => v && setView(v as QueueView)}
+          aria-label="Tampilan antrian"
+          className="ml-auto"
+        >
+          <ToggleGroupItem value="list" aria-label="List" className="h-9 px-3">
+            <List aria-hidden /> <span className="hidden sm:inline">List</span>
+          </ToggleGroupItem>
+          <ToggleGroupItem value="grid" aria-label="Grid" className="h-9 px-3">
+            <LayoutGrid aria-hidden /> <span className="hidden sm:inline">Grid</span>
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </div>
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
         <TabsList className="h-9 max-w-full justify-start overflow-x-auto">
           {(Object.keys(TABS) as Tab[]).map((key) => (
@@ -127,8 +161,9 @@ export function QueuePage({ onCreate, accounts, accountId, onAccount, onFillSlot
           </Button>
         </div>
       ) : items.length === 0 ? (
-        <div className="bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed px-4 py-8">
-          <p className="text-muted-foreground">
+        <div className="bg-card shadow-card flex flex-col items-center gap-3 rounded-2xl border px-4 py-10 text-center">
+          <EmptyArt />
+          <p className="text-muted-foreground max-w-sm">
             {needle ? `Nggak ada post yang cocok dengan "${search.trim()}".` : spec.empty}
           </p>
           {!needle && tab === 'scheduled' && (
@@ -139,39 +174,15 @@ export function QueuePage({ onCreate, accounts, accountId, onAccount, onFillSlot
         </div>
       ) : (
         groupByDay(items).map((day) => (
-          <section key={day.key} aria-labelledby={`day-${day.key}`} className="space-y-2">
-            <h2 id={`day-${day.key}`} className="flex items-baseline gap-2 px-1 text-[13px]">
-              <span className="font-semibold">{day.near ?? day.date}</span>
-              {day.near && <span className="text-muted-foreground">{day.date}</span>}
-              <span className="text-muted-foreground ml-auto tabular-nums">
-                {day.items.filter((i) => i.kind === 'post').length} post
-              </span>
-            </h2>
-            <ul className="bg-card divide-y overflow-hidden rounded-xl border">
-              {day.items.map((item) =>
-                item.kind === 'slot' ? (
-                  <SlotRow
-                    key={`slot-${item.scheduled_at}`}
-                    at={item.scheduled_at}
-                    onFill={() =>
-                      accountId && onFillSlot({ accountIds: [accountId], at: item.scheduled_at })
-                    }
-                  />
-                ) : (
-                  <TargetRow
-                    key={item.target.id}
-                    t={item.target}
-                    selected={picked.has(item.target.id)}
-                    onSelect={
-                      CANCELLABLE.includes(item.target.status)
-                        ? (on) => toggle(item.target.id, on)
-                        : undefined
-                    }
-                  />
-                ),
-              )}
-            </ul>
-          </section>
+          <QueueDay
+            key={day.key}
+            day={day}
+            view={view}
+            accountId={accountId}
+            onFillSlot={onFillSlot}
+            picked={picked}
+            onPick={toggle}
+          />
         ))
       )}
       {tab === 'scheduled' && !accountId && rows.length > 0 && (

@@ -66,7 +66,7 @@ export function AttentionPage() {
           <h2 id="att-limits" className="text-muted-foreground text-[11px] tracking-wide uppercase">
             Kuota & batas
           </h2>
-          <ul className="bg-card divide-y rounded-xl border">
+          <ul className="bg-card shadow-card divide-y overflow-hidden rounded-2xl border">
             {notices.map((n) => (
               <li key={n} className="flex items-center gap-3 px-4 py-3">
                 <Gauge aria-hidden className="text-status-waiting size-4 shrink-0" />
@@ -81,7 +81,7 @@ export function AttentionPage() {
           <h2 id="att-tokens" className="text-muted-foreground text-[11px] tracking-wide uppercase">
             Login akun
           </h2>
-          <ul className="bg-card divide-y rounded-xl border">
+          <ul className="bg-card shadow-card divide-y overflow-hidden rounded-2xl border">
             {tokens.map((issue) => (
               <li key={issue.account.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <KeyRound aria-hidden className="text-status-waiting size-4 shrink-0" />
@@ -99,7 +99,7 @@ export function AttentionPage() {
           <h2 id="att-manual" className="text-muted-foreground text-[11px] tracking-wide uppercase">
             Upload manual <span className="tabular-nums">({manualTargets.length})</span>
           </h2>
-          <ul className="bg-card divide-y rounded-xl border">
+          <ul className="bg-card shadow-card divide-y overflow-hidden rounded-2xl border">
             {manualTargets.map((t) => (
               <ManualItem key={t.id} target={t} />
             ))}
@@ -111,7 +111,7 @@ export function AttentionPage() {
           <h2 id="att-failed" className="text-muted-foreground text-[11px] tracking-wide uppercase">
             Gagal tayang <span className="tabular-nums">({failedTargets.length})</span>
           </h2>
-          <ul className="bg-card divide-y rounded-xl border">
+          <ul className="bg-card shadow-card divide-y overflow-hidden rounded-2xl border">
             {failedTargets.map((t) => (
               <li key={t.id} className="flex flex-wrap items-start gap-3 px-4 py-3 md:flex-nowrap">
                 {t.media.public_url ? (

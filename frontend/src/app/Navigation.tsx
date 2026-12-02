@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { ICONS, pageHref, type Page } from './route'
 
 const SHORT: Record<Page, string> = {
+  beranda: 'Beranda',
   kalender: 'Kalender',
   antrian: 'Antrian',
   perhatian: 'Perhatian',
@@ -29,14 +30,14 @@ export function Count({ n, className }: { n: number; className?: string }) {
 
 type BarProps = { page: Page; attention: number; onCreate: () => void }
 
-/** Phone navigation (DESIGN §2): Kalender, Antrian, +Buat, Perhatian, Akun. */
+/** Phone navigation (DESIGN §2): Beranda, Antrian, +Buat, Kalender, Perhatian. */
 export function TabBar({ page, attention, onCreate }: BarProps) {
   return (
     <nav
       aria-label="Menu utama"
-      className="bg-background fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t lg:hidden"
+      className="bg-background/80 fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t backdrop-blur-md lg:hidden"
     >
-      {(['kalender', 'antrian'] as const).map((p) => (
+      {(['beranda', 'antrian'] as const).map((p) => (
         <TabLink key={p} page={p} current={page} />
       ))}
       <button
@@ -44,12 +45,12 @@ export function TabBar({ page, attention, onCreate }: BarProps) {
         onClick={onCreate}
         className="text-primary flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium"
       >
-        <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-full">
-          <Plus aria-hidden className="size-4" />
+        <span className="bg-sunset shadow-glow flex size-11 -translate-y-2 items-center justify-center rounded-2xl text-white">
+          <Plus aria-hidden className="size-5" />
         </span>
         Buat
       </button>
-      {(['perhatian', 'akun'] as const).map((p) => (
+      {(['kalender', 'perhatian'] as const).map((p) => (
         <TabLink key={p} page={p} current={page} count={p === 'perhatian' ? attention : 0} />
       ))}
     </nav>

@@ -9,7 +9,7 @@ DESIGN.md says *what* to build. This skill says *how good* it must look and feel
 
 ## North star
 
-A calm, dense, fast tool for someone who schedules 25 videos a day. Think Linear / Things / Publer's composer, not a marketing landing page. Every pixel either shows information or helps an action.
+A fast tool for someone who schedules 25 videos a day that also feels exciting to open. The owner chose a **bold** look (2026-12-02, after rejecting two calm versions): dark by default, sunset gradients and glow for brand moments, Bricolage Grotesque for titles and big numbers. Lists and forms stay dense and readable; the boldness lives in the hero, buttons, numbers and thumbnails. Show a mockup before large visual changes.
 
 ## Rules
 
@@ -24,13 +24,13 @@ A calm, dense, fast tool for someone who schedules 25 videos a day. Think Linear
 - Align everything to a few vertical lines; no ragged left edges.
 
 **Color**
-- Neutral UI (slate). Color is reserved for meaning: primary action, status, platform dots.
+- Warm neutrals (stone). Color carries meaning: primary action, status, platform badges; the sunset gradient carries the brand.
 - Never fill large areas with platform brand colors. Dots, small badges and thin left borders only.
-- No gradients, glows, glassmorphism or drop shadows heavier than `shadow-sm`. Borders > shadows.
+- Gradients and glow are allowed for brand moments only: primary buttons (`bg-sunset shadow-glow`), the Beranda hero (`bg-sunset-hero`), the logo, chart bars and greeting text. Cards use `shadow-card`; header and tab bar may use backdrop blur. Body text never sits on a busy gradient below AA contrast.
 - Both themes are designed, not inverted: check dark mode on every screen.
 
 **Typography**
-- Inter, 400/500 for text, 600 only for page titles, day headers and big numbers. No all-caps except tiny section labels (11 px, tracking-wide, muted).
+- Inter for text (400/500); `font-display` (Bricolage Grotesque) 700/800 for page titles, day headers, times and big numbers. No all-caps except tiny section labels (11 px, tracking-wide, muted).
 - Sentence case for everything. Truncate with ellipsis + tooltip; never wrap chips.
 
 **States (every component has all of them)**

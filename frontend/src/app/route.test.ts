@@ -9,9 +9,9 @@ describe('parsePage', () => {
     expect(parsePage(pageHref('akun'))).toBe('akun')
   })
 
-  it('falls back to the calendar', () => {
-    expect(parsePage('')).toBe('kalender')
-    expect(parsePage('#/toString')).toBe('kalender')
-    expect(parsePage('#/nope')).toBe('kalender')
+  it('falls back to Beranda', () => {
+    expect(parsePage('')).toBe('beranda')
+    expect(parsePage('#/toString')).toBe('beranda')
+    expect(parsePage('#/nope')).toBe('beranda')
   })
 })

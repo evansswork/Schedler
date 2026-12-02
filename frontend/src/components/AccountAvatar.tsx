@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { Account } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
-import { PlatformDot } from './PlatformDot'
+import { PlatformIcon } from './PlatformIcon'
 
 const tint: Record<Account['platform'], string> = {
   ig: 'bg-platform-ig/15 text-platform-ig',
@@ -38,9 +38,10 @@ export function AccountAvatar({ account, className }: Props) {
           {initials}
         </span>
       )}
-      <span className="bg-card absolute -right-0.5 -bottom-0.5 flex size-3 items-center justify-center rounded-full">
-        <PlatformDot platform={account.platform} className="size-2" />
-      </span>
+      <PlatformIcon
+        platform={account.platform}
+        className="ring-card absolute -right-1 -bottom-1 size-[45%] min-h-3 min-w-3 ring-2"
+      />
     </span>
   )
 }

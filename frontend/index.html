@@ -10,9 +10,11 @@
       try {
         var saved = localStorage.getItem('schedler.theme')
       } catch (e) {}
+      // No saved choice = dark (the default look); 'system' follows the OS.
       var dark =
         saved === 'dark' ||
-        (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        saved == null ||
+        (saved === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
       document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     </script>
   </head>

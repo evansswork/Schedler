@@ -13,7 +13,9 @@ Reference: Publer's UX patterns (calendar-first, side composer, per-network cust
 ## 2. Layout
 
 - **Desktop (≥ 1024 px):** left sidebar (240 px) + main area + right composer panel (480 px, slides over the main area).
-- **Tablet/phone:** bottom tab bar (Kalender, Antrian, +Buat, Perhatian, Akun). The composer opens as a full-screen sheet.
+- **Tablet/phone:** bottom tab bar (Beranda, Antrian, +Buat, Kalender, Perhatian); Akun and Aktivitas are linked from Pengaturan. The composer opens as a full-screen sheet.
+- **Sidebar** is dark in both themes. **Home** is Beranda (§3.0).
+- **Paste anywhere:** Ctrl/⌘+V with TikTok links outside a text field starts the download and opens the composer with those videos.
 - **Top bar:** page title, view toggles, global "+ Buat post" button (keyboard `N`), health pill (green / amber / red) that opens the health popover.
 
 ### Sidebar
@@ -38,6 +40,14 @@ AKUN
 Each account row shows its avatar (Buffer channel photo, or initials with a platform dot) plus a usage meter (IG = today's quota; Buffer = queued slots). Click to show only that account in Kalender and Antrian; on phones the same filter is a row of account chips.
 
 ## 3. Screens
+
+### 3.0 Beranda (home)
+
+- Greeting (by WIB time, sunset gradient text) and today's date.
+- Paste bar: TikTok links → download starts → composer opens with them ("Jadwalkan otomatis"); "Upload MP4" opens the composer on the upload tab.
+- Hero "Tayang berikutnya": thumbnail, live countdown, time + caption, account chips, Lihat / Ubah jadwal.
+- "7 hari terakhir": tayang / terjadwal / gagal and a bar per day (failed stacked in red).
+- "Slot hari ini": one row per connected account posting today, one column per slot time; filled cells show the video (click = preview), empty future cells "+ Isi" open the composer on that slot.
 
 ### 3.1 Kalender (home)
 
@@ -73,6 +83,7 @@ Validation: inline, never blocking typing. Blocking errors only on submit (e.g. 
 - Clicking a post's text opens the editor; clicking the thumbnail opens a preview (player + full caption + link). YouTube rows show the title (own or automatic: first caption line) above the description.
 - **Empty slots (Buffer-style):** with one account selected, Terjadwal shows its empty slots for the next 7 days between the posts; "Isi slot" opens the composer on that account and time.
 - Bulk select (checkbox per post) → floating bar: Ubah jadwal (all to one time) / Batalkan.
+- **List / Grid** toggle (remembered per browser). Grid: 9:16 cards with time, account and status over the thumbnail; empty slots as dashed "+ Isi slot" cards.
 
 ### 3.3b Aktivitas
 
@@ -96,17 +107,18 @@ Groups: Template caption (add/delete; inserted with the "Template" button in the
 
 ## 4. Visual system
 
-- **Type:** Inter (UI) at 14 px base, 13 px meta, 20/16 px headings. Weights 400 and 500; 600 for page titles, day headers and big numbers.
-- **Radius:** 8 px controls, 12 px cards, full-round chips.
+- **Type:** Inter (UI) at 14 px base, 13 px meta. Bricolage Grotesque (`font-display`, 700/800) for page titles, greetings, day headers, times and big numbers.
+- **Radius:** 8 to 12 px controls, 16 px cards, 24 px hero cards, full-round chips.
 - **Spacing:** 4 px grid; 16 px card padding; 24 px section gap.
-- **Brand:** a play-button mark in a rounded square (`components/Logo.tsx`, `public/favicon.svg`).
+- **Brand:** a play-button mark on a sunset square (`components/Logo.tsx`, `public/favicon.svg`). Sunset gradient `#c2410c → #be123c` for buttons (AA with white text), `#f97316 → #e11d48 → #7c3aed` for the hero; pink glow shadows. Utilities: `bg-sunset`, `bg-sunset-hero`, `shadow-glow`, `shadow-card`, `text-sunset`.
 - **Neutral palette:** warm (Tailwind `stone`), light and dark; the light background is a warm off-white with white cards.
-- **Accent:** orange-700 (light) / orange-400 (dark) for primary actions and the active menu item only.
-- **Platform colors** (dots and badges only, never large fills): IG `#E1306C`, YouTube `#FF0033`, TikTok `#25F4EE` + `#FE2C55` dual dot. Always pair color with an icon or label (accessibility).
+- **Accent:** orange-700 (light) / orange-400 (dark) for links, focus rings and selected states; primary buttons use the sunset gradient.
+- **Platform colors** (badges only, never large fills): IG gradient, YouTube `#FF0033`, TikTok black with `#25F4EE` + `#FE2C55` edges, each with a simple white glyph (`components/PlatformIcon.tsx`). Always pair with the account name.
 - **Status colors:** Terjadwal = indigo, Tayang = green, Menunggu = yellow (kept apart from the orange accent), Gagal = red, Draft = stone, Manual = violet.
 - **Icons:** lucide-react.
 - **Motion:** 150 to 200 ms ease-out for panels; respect `prefers-reduced-motion`.
-- **Dark mode:** follows the system, plus a manual toggle; every token defined for both.
+- **Dark mode is the default**; Pengaturan offers Ikuti sistem / Terang / Gelap. Every token is defined for both. The page background carries soft radial glows.
+- **Empty states** use the small `EmptyArt` illustration plus one sentence and one action.
 
 ## 5. Components (shadcn/ui based)
 

@@ -9,9 +9,9 @@ const listeners = new Set<() => void>()
 function read(): Theme {
   try {
     const v = localStorage.getItem(KEY)
-    return v === 'light' || v === 'dark' ? v : 'system'
+    return v === 'light' || v === 'system' ? v : 'dark' // dark is the default look
   } catch {
-    return 'system' // storage blocked: follow the system
+    return 'dark'
   }
 }
 
@@ -22,7 +22,7 @@ function apply(theme: Theme) {
 
 export function setTheme(theme: Theme) {
   try {
-    if (theme === 'system') localStorage.removeItem(KEY)
+    if (theme === 'dark') localStorage.removeItem(KEY)
     else localStorage.setItem(KEY, theme)
   } catch {
     // not persisted; still applied for this visit

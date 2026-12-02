@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { Upload } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 
+import { EmptyArt } from '@/components/EmptyArt'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -12,8 +13,10 @@ import { parseLinks } from './logic'
 
 type Mode = 'link' | 'upload'
 
-export function SourceInput({ onAdded }: { onAdded: (media: Media[]) => void }) {
-  const [mode, setMode] = useState<Mode>('link')
+type Props = { onAdded: (media: Media[]) => void; startWith?: Mode }
+
+export function SourceInput({ onAdded, startWith = 'link' }: Props) {
+  const [mode, setMode] = useState<Mode>(startWith)
   const [text, setText] = useState('')
   const [invalid, setInvalid] = useState<string[]>([])
   const [dragging, setDragging] = useState(false)
@@ -123,10 +126,11 @@ export function SourceInput({ onAdded }: { onAdded: (media: Media[]) => void }) 
             uploadFiles(e.dataTransfer.files)
           }}
           className={cn(
-            'flex flex-col items-start gap-3 rounded-xl border border-dashed p-4',
-            dragging && 'border-primary bg-accent',
+            'border-input flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-colors',
+            dragging && 'border-primary bg-primary/10',
           )}
         >
+          <EmptyArt className="h-16" />
           <p className="text-muted-foreground text-[13px]">
             {upload.isPending ? 'Mengupload…' : 'Tarik file MP4 ke sini, atau pilih dari komputer.'}
           </p>

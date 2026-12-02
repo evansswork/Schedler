@@ -5,6 +5,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## Unreleased
 
 ### Added
+- Beranda (new home): greeting, paste bar, "Tayang berikutnya" hero with live countdown, 7-day chart, today's slot grid with "+ Isi"
+- Paste TikTok links anywhere (Ctrl/⌘+V) to open the composer with them
+- Antrian List / Grid toggle; Grid shows big vertical thumbnails and empty-slot cards
 - Instagram direct publishing (Phase 2): connect IG accounts by pasting a dashboard token (encrypted with Fernet), Reels published on schedule with quota check, retries (2 and 5 min, then failed), crash-safe publish, and daily token refresh
 - Startup rule: IG posts missed by more than 6 h are failed instead of published late
 - Posting slots per account (default 19.30 to 23.30 WIB) and "Slot berikutnya (otomatis)" scheduling that spreads a batch over each account's free slots
@@ -36,6 +39,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Antrian: "Ubah jadwal" per post (pick a time or one of the next free slots), posts grouped by day, summary numbers on top
 
 ### Changed
+- Bold look: dark by default, dark sidebar, sunset gradient buttons with glow, Bricolage Grotesque titles and numbers, platform badges with glyphs, illustrated empty states; phone tab bar is now Beranda, Antrian, Buat, Kalender, Perhatian
 - New look: Schedler logo and favicon, warm neutral palette with an orange accent, bolder page titles
 - Instagram accounts can post through Buffer (Reels) instead of a Meta token; linking either one picks the route (ADR-009)
 - `FERNET_KEY` is now required; `IG_GRAPH_VERSION` defaults to v27.0
@@ -45,6 +49,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## 0.1.0 (pending acceptance)
 
 ### Added
+- Beranda (new home): greeting, paste bar, "Tayang berikutnya" hero with live countdown, 7-day chart, today's slot grid with "+ Isi"
+- Paste TikTok links anywhere (Ctrl/⌘+V) to open the composer with them
+- Antrian List / Grid toggle; Grid shows big vertical thumbnails and empty-slot cards
 - Backend: FastAPI + SQLite (WAL) + Alembic, models with ULID ids and UTC timestamps
 - Single-user login with session cookie, CSRF protection and login rate limit
 - Video pipeline: yt-dlp download with progress, ffprobe orientation detection, ffmpeg normalize only when needed
@@ -56,4 +63,5 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Claude Code skills: no-ai-slop, backend, frontend, ui-taste, copy-id, platform-apis, video-pipeline, testing, debug, release
 
 ### Changed
+- Bold look: dark by default, dark sidebar, sunset gradient buttons with glow, Bricolage Grotesque titles and numbers, platform badges with glyphs, illustrated empty states; phone tab bar is now Beranda, Antrian, Buat, Kalender, Perhatian
 - Python target is 3.14 (ADR-008)

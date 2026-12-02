@@ -38,9 +38,9 @@ export function TemplatesCard() {
   })
 
   return (
-    <section className="bg-card space-y-3 rounded-xl border p-4">
+    <section className="bg-card shadow-card space-y-3 rounded-2xl border p-5">
       <div className="space-y-1">
-        <h2 className="font-semibold tracking-tight">Template caption</h2>
+        <h2 className="font-display text-lg font-bold tracking-tight">Template caption</h2>
         <p className="text-muted-foreground text-[13px]">
           Hashtag atau penutup caption yang sering dipakai. Sisipkan lewat tombol Template di
           composer dan saat edit post.

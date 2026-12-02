@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { pageHref } from '@/app/route'
+import { PAGES, pageHref } from '@/app/route'
 import { useHealth } from '@/features/health/useHealth'
 import { TemplatesCard } from '@/features/templates/TemplatesCard'
 import { api } from '@/lib/api'
@@ -17,6 +17,7 @@ const SHORTCUTS: [string, string][] = [
   ['N', 'Buat post'],
   ['⌘/Ctrl + Enter', 'Jadwalkan (di composer)'],
   ['/', 'Cari di Antrian'],
+  ['G lalu B', 'Beranda'],
   ['G lalu C', 'Kalender'],
   ['G lalu A', 'Antrian'],
   ['G lalu P', 'Perlu perhatian'],
@@ -31,8 +32,8 @@ function megabytes(bytes: number) {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="bg-card space-y-3 rounded-xl border p-4">
-      <h2 className="font-semibold tracking-tight">{title}</h2>
+    <section className="bg-card shadow-card space-y-3 rounded-2xl border p-5">
+      <h2 className="font-display text-lg font-bold tracking-tight">{title}</h2>
       {children}
     </section>
   )
@@ -86,13 +87,23 @@ export function SettingsPage({ onLogout }: { onLogout: () => void }) {
 
   return (
     <div className="grid items-start gap-4 xl:grid-cols-2">
-      <a
-        href={pageHref('aktivitas')}
-        className="bg-card hover:bg-accent flex items-center justify-between rounded-xl border p-4 lg:hidden"
-      >
-        <span className="font-semibold tracking-tight">Aktivitas</span>
-        <span className="text-muted-foreground text-[13px]">Riwayat tayang, gagal dan lainnya</span>
-      </a>
+      <nav aria-label="Halaman lain" className="grid gap-2 sm:grid-cols-2 lg:hidden">
+        {(
+          [
+            ['akun', 'Atur akun, channel dan jam slot'],
+            ['aktivitas', 'Riwayat tayang, gagal dan lainnya'],
+          ] as const
+        ).map(([p, note]) => (
+          <a
+            key={p}
+            href={pageHref(p)}
+            className="bg-card shadow-card hover:bg-accent flex items-center justify-between gap-3 rounded-xl border p-4"
+          >
+            <span className="font-display font-bold tracking-tight">{PAGES[p]}</span>
+            <span className="text-muted-foreground text-right text-[13px]">{note}</span>
+          </a>
+        ))}
+      </nav>
       <TemplatesCard />
       <Section title="Telegram">
         <Row label="Status">

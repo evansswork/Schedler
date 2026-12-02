@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { pageHref, type Page } from './route'
 
 const GO: Record<string, Page> = {
+  b: 'beranda',
   c: 'kalender',
   a: 'antrian',
   p: 'perhatian',
@@ -19,7 +20,7 @@ function isTyping(el: EventTarget | null) {
   )
 }
 
-/** N new post, / search Antrian, G then C/A/P/K/V/S to switch pages (DESIGN §7). */
+/** N new post, / search Antrian, G then B/C/A/P/K/V/S to switch pages (DESIGN §7). */
 export function useShortcuts(openComposer: () => void) {
   useEffect(() => {
     let goUntil = 0

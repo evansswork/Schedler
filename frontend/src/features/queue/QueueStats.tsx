@@ -32,8 +32,8 @@ function Stat({ icon: Icon, tone, label, short, value, note, active, onClick }: 
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'bg-card hover:border-input flex min-w-0 flex-col gap-2 rounded-xl border p-3 text-left transition-colors sm:p-4',
-        active && 'border-primary/40 hover:border-primary/40 ring-primary/10 ring-3',
+        'bg-card shadow-card hover:border-input flex min-w-0 flex-col gap-2 rounded-2xl border p-3 text-left transition-all hover:-translate-y-0.5 sm:p-4',
+        active && 'border-primary/50 hover:border-primary/50 ring-primary/15 ring-3',
       )}
     >
       <span className="text-muted-foreground flex items-center gap-2 text-[13px]">
