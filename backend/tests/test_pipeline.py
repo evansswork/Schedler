@@ -158,6 +158,10 @@ def test_rejects_non_tiktok_links(url: str) -> None:
         ("ERROR: [TikTok] 123: Video not available, status code 10204", "ytdlp_private"),
         ("ERROR: [TikTok] 123: Not available in your region", "ytdlp_geo_blocked"),
         ("ERROR: HTTP Error 429: Too Many Requests", "ytdlp_rate_limited"),
+        (
+            "ERROR: [TikTok] 123: Your IP address is blocked from accessing this post",
+            "ytdlp_rate_limited",
+        ),
         ("ERROR: [TikTok] 123: Unable to extract universal data", "ytdlp_broken"),
     ],
 )
@@ -213,3 +217,49 @@ async def test_download_failure_maps_to_human_error(
     with pytest.raises(DomainError) as exc:
         await download.download_tiktok("https://vm.tiktok.com/ZS123/", tmp_path / "x", print)
     assert exc.value.message == "Videonya private atau sudah dihapus dari TikTok."
+
+
+async def test_ip_block_is_retried_then_succeeds(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    blocked = "ERROR: [TikTok] 1: Your IP address is blocked from accessing this post"
+    calls: list[int] = []
+
+    class Flaky(_FakeYDL):
+        def extract_info(self, url: str, download: bool) -> dict[str, Any]:
+            calls.append(1)
+            if len(calls) < 3:
+                raise DownloadError(blocked)
+            return super().extract_info(url, download)
+
+    waits: list[float] = []
+
+    async def no_sleep(seconds: float) -> None:
+        waits.append(seconds)
+
+    monkeypatch.setattr(download.yt_dlp, "YoutubeDL", Flaky)
+    monkeypatch.setattr(download, "sleep", no_sleep)
+    result = await download.download_tiktok(
+        "https://www.tiktok.com/@owner/video/1", tmp_path / "abc", lambda _p: None
+    )
+    assert result.caption == "caption #fyp"
+    assert waits == [20, 60]
+
+
+async def test_ip_block_gives_up_after_the_last_wait(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(
+        _FakeYDL, "error", "ERROR: [TikTok] 1: Your IP address is blocked from accessing this post"
+    )
+    monkeypatch.setattr(download.yt_dlp, "YoutubeDL", _FakeYDL)
+    waits: list[float] = []
+
+    async def no_sleep(seconds: float) -> None:
+        waits.append(seconds)
+
+    monkeypatch.setattr(download, "sleep", no_sleep)
+    with pytest.raises(DomainError) as exc:
+        await download.download_tiktok("https://vm.tiktok.com/ZS123/", tmp_path / "x", print)
+    assert exc.value.code == "ytdlp_rate_limited"
+    assert waits == list(download.RETRY_WAITS_S)
