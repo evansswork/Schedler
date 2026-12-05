@@ -124,7 +124,7 @@ export function DownloadPage() {
           </p>
         )}
         <p className="text-muted-foreground px-1 text-[13px]">
-          Diambil kualitas tertinggi yang diberikan TikTok, tanpa watermark. File disimpan 3 hari.
+          Kualitas tertinggi dari TikTok (sampai 1080p), tanpa watermark. File disimpan 3 hari.
         </p>
       </div>
 

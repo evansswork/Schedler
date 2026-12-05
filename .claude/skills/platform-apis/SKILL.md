@@ -59,6 +59,7 @@ Source: https://developers.buffer.com (read 2026-11-27); checked live on 2026-11
 ## yt-dlp (TikTok download)
 
 - Only for the owner's own videos.
+- HD first (ADR-011): `GET https://www.tikwm.com/api/?url=<link>&hd=1` → `{code: 0, data: {hdplay, title, hd_size, ...}}`; `hdplay` is a TikTok CDN URL (`*.tiktokcdn-us.com`) with the 1080p H.265 + AAC file (**verified live** 2026-12-05). `code != 0` or any error → yt-dlp.
 - Format: `-f "bv*+ba/b" --merge-output-format mp4` (**verified live** 2026-12-05: TikTok web gives at most 720p H.265 video-only plus a separate mp3; the only combined file is 540p H.264, which the old `ba[ext=m4a]` filter fell back to). Also `--write-info-json --no-playlist`.
 - Caption source: `description` in the info JSON; strip trailing tracking text.
 - Errors to map: private/removed video, region block, rate limit (429), extractor broken. For "extractor broken", suggest the update action plus MP4 upload.

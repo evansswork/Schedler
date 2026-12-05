@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+import httpx
 import yt_dlp
 from yt_dlp.utils import DownloadError
 
@@ -20,6 +21,10 @@ TIKTOK_HOSTS = {"tiktok.com", "www.tiktok.com", "m.tiktok.com", "vm.tiktok.com",
 # asking for m4a audio fell back to the 540p combined file. normalize() makes it H.264/AAC.
 FORMAT = "bv*+ba/b"
 PROGRESS_STEP = 5
+# TikTok's web page (what yt-dlp reads) tops out at 720p; the app API also has the 1080p file.
+# tikwm resolves a link to that file on TikTok's own CDN (verified 2026-12-05, see ADR-011).
+HD_API = "https://www.tikwm.com/api/"
+HD_HOSTS = ("tiktokcdn.com", "tiktokcdn-us.com", "tiktokv.com", "tikwm.com")
 
 _PRIVATE = "Videonya private atau sudah dihapus dari TikTok."
 _GEO = "Videonya diblokir di negara server. Upload MP4-nya langsung."
@@ -107,12 +112,51 @@ def _download_sync(url: str, dest: Path, on_progress: Callable[[int], None]) -> 
     return Downloaded(path=path, caption=(info.get("description") or "").strip())
 
 
+async def _download_hd(
+    url: str, dest: Path, on_progress: Callable[[int], None]
+) -> Downloaded | None:
+    """The 1080p file when TikTok has one; None (and yt-dlp takes over) on any failure."""
+    path = dest.with_suffix(".mp4")
+    try:
+        async with httpx.AsyncClient(timeout=60, follow_redirects=True) as client:
+            res = await client.get(HD_API, params={"url": url, "hd": 1})
+            body = res.json()
+            data = body.get("data") or {}
+            src = data.get("hdplay") or ""
+            host = urlparse(src).hostname or ""
+            if body.get("code") != 0 or not src.startswith("https://"):
+                return None
+            if not any(host == h or host.endswith("." + h) for h in HD_HOSTS):
+                logger.warning("HD source gave an unexpected host %s", host)
+                return None
+            last = -PROGRESS_STEP
+            async with client.stream("GET", src) as resp:
+                resp.raise_for_status()
+                total = int(resp.headers.get("content-length") or 0)
+                done = 0
+                with path.open("wb") as f:
+                    async for chunk in resp.aiter_bytes():
+                        f.write(chunk)
+                        done += len(chunk)
+                        pct = min(99, done * 100 // total) if total else 0
+                        if total and pct - last >= PROGRESS_STEP:
+                            last = pct
+                            on_progress(pct)
+        return Downloaded(path=path, caption=(data.get("title") or "").strip())
+    except Exception as exc:  # the HD source is a bonus; yt-dlp is the fallback
+        logger.warning("HD download failed, falling back to yt-dlp: %r", exc)
+        path.unlink(missing_ok=True)
+        return None
+
+
 async def download_tiktok(url: str, dest: Path, on_progress: Callable[[int], None]) -> Downloaded:
-    """Download `url` to `dest` (extension is set by yt-dlp; usually .mp4).
+    """Download `url` to `dest` (.mp4): the HD file first, else yt-dlp.
 
     Rate limits and TikTok's on-and-off IP blocks are retried after 20 s, 1 and 2 min."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     url = validate_tiktok_url(url)
+    if hd := await _download_hd(url, dest, on_progress):
+        return hd
     for wait in (*RETRY_WAITS_S, None):
         try:
             return await asyncio.to_thread(_download_sync, url, dest, on_progress)
