@@ -12,6 +12,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - TikTok downloads from the VPS: "IP address is blocked" is now treated as a temporary limit and retried (20 s, 1 min, 2 min) instead of failing as "pengunduh bermasalah"
 
 ### Added
+- Unduh TikTok: grid of 2–3 columns, keeps up to 100 videos, "Hapus semua dari daftar"
 - TikTok downloads in 1080p when TikTok has it (via tikwm, retried after 5 s and 15 s, then falls back to yt-dlp's 720p; ADR-011); Unduh in the phone tab bar
 - Unduh TikTok page: paste own TikTok links, save the MP4 and copy the caption
 - Composer "Sekarang" (default): post right away, due 2 minutes from now; numbered steps and big option cards
