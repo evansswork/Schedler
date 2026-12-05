@@ -23,7 +23,7 @@ type Props = {
   onRemove: () => void
 }
 
-function StatusLine({ media }: { media: Media | undefined }) {
+export function StatusLine({ media }: { media: Media | undefined }) {
   if (!media || media.status === 'pending') return <span>Menunggu antrean unduh…</span>
   if (media.status === 'downloading')
     return (

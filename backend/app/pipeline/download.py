@@ -16,7 +16,9 @@ from app.core.errors import DomainError
 logger = logging.getLogger(__name__)
 
 TIKTOK_HOSTS = {"tiktok.com", "www.tiktok.com", "m.tiktok.com", "vm.tiktok.com", "vt.tiktok.com"}
-FORMAT = "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b"
+# Best video + best audio, merged: TikTok's 720p is video-only (audio is a separate mp3), so
+# asking for m4a audio fell back to the 540p combined file. normalize() makes it H.264/AAC.
+FORMAT = "bv*+ba/b"
 PROGRESS_STEP = 5
 
 _PRIVATE = "Videonya private atau sudah dihapus dari TikTok."

@@ -5,12 +5,14 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## Unreleased
 
 ### Fixed
+- TikTok downloads are sharper: best video + separate audio are merged (720p instead of the 540p combined file), re-encode at CRF 18
 - The Telegram bot token no longer appears in the server log (httpx request lines are silenced)
 - Instagram via Buffer on a personal profile fails once with a clear fix (switch to a professional account and reconnect in Buffer) instead of retrying 3 times
 - Posts sent through Buffer show "Tayang" within about 2 minutes (refill and status check every minute, first check 1 min after due, then every 3 min)
 - TikTok downloads from the VPS: "IP address is blocked" is now treated as a temporary limit and retried (20 s, 1 min, 2 min) instead of failing as "pengunduh bermasalah"
 
 ### Added
+- Unduh TikTok page: paste own TikTok links, save the MP4 and copy the caption
 - Composer "Sekarang" (default): post right away, due 2 minutes from now; numbered steps and big option cards
 - Settings on the web (ADR-010): mode uji on/off with confirmation, Buffer API key, Telegram token + chat ID (each checked before saving) and the dashboard password; stored encrypted, override `.env`
 - "Sambungkan akun dalam 3 langkah" guide on Akun & slot

@@ -6,6 +6,7 @@ const GO: Record<string, Page> = {
   b: 'beranda',
   c: 'kalender',
   a: 'antrian',
+  u: 'unduh',
   p: 'perhatian',
   k: 'akun',
   v: 'aktivitas',
@@ -20,7 +21,7 @@ function isTyping(el: EventTarget | null) {
   )
 }
 
-/** N new post, / search Antrian, G then B/C/A/P/K/V/S to switch pages (DESIGN §7). */
+/** N new post, / search Antrian, G then B/C/A/U/P/K/V/S to switch pages (DESIGN §7). */
 export function useShortcuts(openComposer: () => void) {
   useEffect(() => {
     let goUntil = 0

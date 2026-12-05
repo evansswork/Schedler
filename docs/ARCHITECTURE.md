@@ -140,7 +140,7 @@ Implementations: `IgDirectPublisher`, `BufferPublisher`, `FakePublisher` (tests,
 
 ### 6.3 Downloader (yt-dlp)
 
-- Download the best MP4 (`-f "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b"`), merge with ffmpeg, write info JSON for the caption (`description`) and metadata.
+- Download the best video + best audio (`-f "bv*+ba/b"`; TikTok's 720p is video-only with a separate mp3, so an m4a filter fell back to 540p), merge with ffmpeg, write info JSON for the caption (`description`) and metadata.
 - Verify the result has no TikTok watermark (yt-dlp normally selects the non-watermarked play URL). Record it in the event log if unsure.
 - Only for the owner's own videos (see AGENTS.md).
 
