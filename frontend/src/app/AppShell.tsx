@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { AccountsPage } from '@/features/accounts/AccountsPage'
 import { ActivityPage } from '@/features/activity/ActivityPage'
 import { AttentionPage } from '@/features/attention/AttentionPage'
+import { DownloadPage } from '@/features/download/DownloadPage'
 import { HomePage } from '@/features/home/HomePage'
 import { useAttention } from '@/features/attention/useAttention'
 import { CalendarPage } from '@/features/calendar/CalendarPage'
@@ -183,6 +184,7 @@ export function AppShell({ me }: { me: Me }) {
               {page === 'beranda' && <HomePage />}
               {page === 'kalender' && <CalendarPage {...filter} />}
               {page === 'antrian' && <QueuePage onCreate={openComposer} {...filter} />}
+              {page === 'unduh' && <DownloadPage />}
               {page === 'perhatian' && <AttentionPage />}
               {page === 'aktivitas' && <ActivityPage />}
               {page === 'akun' && (

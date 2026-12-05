@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   CircleAlert,
+  Download,
   History,
   House,
   ListVideo,
@@ -13,6 +14,7 @@ export const PAGES = {
   beranda: 'Beranda',
   kalender: 'Kalender',
   antrian: 'Antrian',
+  unduh: 'Unduh TikTok',
   perhatian: 'Perlu perhatian',
   akun: 'Akun & slot',
   aktivitas: 'Aktivitas',
@@ -24,6 +26,7 @@ export const ICONS: Record<Page, ComponentType<{ className?: string; 'aria-hidde
   beranda: House,
   kalender: CalendarDays,
   antrian: ListVideo,
+  unduh: Download,
   perhatian: CircleAlert,
   akun: UserCog,
   aktivitas: History,

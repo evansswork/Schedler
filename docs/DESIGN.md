@@ -85,6 +85,10 @@ Validation: inline, never blocking typing. Blocking errors only on submit (e.g. 
 - Bulk select (checkbox per post) → floating bar: Ubah jadwal (all to one time) / Batalkan.
 - **List / Grid** toggle (remembered per browser). Grid: 9:16 cards with time, account and status over the thumbnail; empty slots as dashed "+ Isi slot" cards.
 
+### 3.3a Unduh TikTok
+
+Paste the owner's own TikTok links → each becomes a card with the video, size, "Simpan MP4" (download link) and the TikTok caption with "Salin caption". The list of downloads is kept in the browser (localStorage); files follow the 3-day orphan cleanup. Shortcut G then U.
+
 ### 3.3b Aktivitas
 
 - Every Telegram message (live, failed, manual, logins, daily summary) as a day-grouped feed, newest first, links clickable. Shortcut `G` then `V`. On phones it is linked from Pengaturan.

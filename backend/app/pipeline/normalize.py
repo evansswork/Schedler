@@ -14,7 +14,7 @@ SCALE = (
     f"scale='if(gt(iw,ih),-2,min({MAX_SHORT_SIDE},iw))':'if(gt(iw,ih),min({MAX_SHORT_SIDE},ih),-2)'"
 )
 REENCODE_ARGS = [
-    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
     "-vf", SCALE,
     "-c:a", "aac", "-b:a", "128k", "-ar", "48000",
 ]  # fmt: skip
