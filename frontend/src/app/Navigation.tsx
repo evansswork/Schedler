@@ -31,12 +31,12 @@ export function Count({ n, className }: { n: number; className?: string }) {
 
 type BarProps = { page: Page; attention: number; onCreate: () => void }
 
-/** Phone navigation (DESIGN §2): Beranda, Antrian, +Buat, Kalender, Perhatian. */
+/** Phone navigation (DESIGN §2): Beranda, Antrian, +Buat, Unduh, Kalender, Perhatian. */
 export function TabBar({ page, attention, onCreate }: BarProps) {
   return (
     <nav
       aria-label="Menu utama"
-      className="bg-background/80 fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t backdrop-blur-md lg:hidden"
+      className="bg-background/80 fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-6 border-t backdrop-blur-md lg:hidden"
     >
       {(['beranda', 'antrian'] as const).map((p) => (
         <TabLink key={p} page={p} current={page} />
@@ -51,7 +51,7 @@ export function TabBar({ page, attention, onCreate }: BarProps) {
         </span>
         Buat
       </button>
-      {(['kalender', 'perhatian'] as const).map((p) => (
+      {(['unduh', 'kalender', 'perhatian'] as const).map((p) => (
         <TabLink key={p} page={p} current={page} count={p === 'perhatian' ? attention : 0} />
       ))}
     </nav>

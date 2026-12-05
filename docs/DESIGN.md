@@ -13,7 +13,7 @@ Reference: Publer's UX patterns (calendar-first, side composer, per-network cust
 ## 2. Layout
 
 - **Desktop (≥ 1024 px):** left sidebar (240 px) + main area + right composer panel (480 px, slides over the main area).
-- **Tablet/phone:** bottom tab bar (Beranda, Antrian, +Buat, Kalender, Perhatian); Akun and Aktivitas are linked from Pengaturan. The composer opens as a full-screen sheet.
+- **Tablet/phone:** bottom tab bar (Beranda, Antrian, +Buat, Unduh, Kalender, Perhatian); Akun and Aktivitas are linked from Pengaturan. The composer opens as a full-screen sheet.
 - **Sidebar** is dark in both themes. **Home** is Beranda (§3.0).
 - **Paste anywhere:** Ctrl/⌘+V with TikTok links outside a text field starts the download and opens the composer with those videos.
 - **Top bar:** page title, view toggles, global "+ Buat post" button (keyboard `N`), health pill (green / amber / red) that opens the health popover.

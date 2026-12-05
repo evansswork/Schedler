@@ -3,6 +3,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import respx
 from yt_dlp.utils import DownloadError
 
 from app.core.errors import DomainError
@@ -263,3 +264,39 @@ async def test_ip_block_gives_up_after_the_last_wait(
         await download.download_tiktok("https://vm.tiktok.com/ZS123/", tmp_path / "x", print)
     assert exc.value.code == "ytdlp_rate_limited"
     assert waits == list(download.RETRY_WAITS_S)
+
+
+async def test_download_prefers_the_hd_file(
+    http: respx.MockRouter, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(download.yt_dlp, "YoutubeDL", None)  # must not be needed
+    cdn = "https://v16-notes.tiktokcdn-us.com/video/hd.mp4"
+    http.get(download.HD_API).respond(
+        json={"code": 0, "data": {"hdplay": cdn, "title": " hd caption #fyp "}}
+    )
+    http.get(cdn).respond(content=b"x" * 100)
+    seen: list[int] = []
+    result = await download.download_tiktok(
+        "https://www.tiktok.com/@owner/video/1", tmp_path / "abc", seen.append
+    )
+    assert result == download.Downloaded(path=tmp_path / "abc.mp4", caption="hd caption #fyp")
+    assert result.path.read_bytes() == b"x" * 100
+    assert seen == [99]
+
+
+@pytest.mark.parametrize(
+    "api",
+    [
+        {"code": -1, "msg": "Url parsing is failed!"},
+        {"code": 0, "data": {"hdplay": "https://evil.example.com/hd.mp4"}},
+    ],
+)
+async def test_hd_failure_falls_back_to_ytdlp(
+    http: respx.MockRouter, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, api: dict[str, Any]
+) -> None:
+    http.get(download.HD_API).respond(json=api)
+    monkeypatch.setattr(download.yt_dlp, "YoutubeDL", _FakeYDL)
+    result = await download.download_tiktok(
+        "https://www.tiktok.com/@owner/video/1", tmp_path / "abc", lambda _p: None
+    )
+    assert result.caption == "caption #fyp"
