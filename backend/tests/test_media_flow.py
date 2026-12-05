@@ -226,3 +226,14 @@ def test_unlinked_buffer_account_asks_to_connect_outside_dry_run(
         get_publisher(yt, get_settings())
     assert exc.value.kind is ErrorKind.reconnect
     assert exc.value.human == "YT #1 belum tersambung ke Buffer. Pilih channel di Akun & slot."
+
+
+def test_recent_lists_live_tiktok_downloads_newest_first(
+    auth_client: TestClient, session: Session
+) -> None:
+    res = auth_client.post("/api/v1/media/links", json={"urls": [LINK, LINK.replace("01", "02")]})
+    first, second = (m["id"] for m in res.json())
+    session.get_one(MediaAsset, first).status = MediaStatus.deleted
+    session.commit()
+    recent = auth_client.get("/api/v1/media/recent").json()
+    assert [m["id"] for m in recent] == [second]

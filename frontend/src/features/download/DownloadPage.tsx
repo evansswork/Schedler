@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Copy, Download, Link2, X } from 'lucide-react'
+import { Copy, Download, History, Link2, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -56,6 +56,27 @@ export function DownloadPage() {
     enabled: ids.length > 0,
     refetchInterval: (q) => (q.state.data?.some((m) => IN_PROGRESS.has(m.status)) ? 3000 : false),
   })
+  const restore = useMutation({
+    mutationFn: () => api<Media[]>('/media/recent'),
+    onSuccess: (recent) => {
+      const back = recent.map((m) => m.id).filter((id) => !ids.includes(id))
+      update([...ids, ...back].slice(0, MAX))
+      toast.success(
+        back.length ? `${back.length} video dipulihkan.` : 'Semua unduhan sudah ada di daftar.',
+      )
+    },
+    onError: (err) => toast.error(err.message),
+  })
+  const restoreButton = (
+    <Button
+      variant="outline"
+      size="sm"
+      disabled={restore.isPending}
+      onClick={() => restore.mutate()}
+    >
+      <History aria-hidden /> Pulihkan unduhan 3 hari terakhir
+    </Button>
+  )
   const add = useMutation({
     mutationFn: (urls: string[]) =>
       api<Media[]>('/media/links', { method: 'POST', json: { urls } }),
@@ -134,6 +155,7 @@ export function DownloadPage() {
           <p className="text-muted-foreground text-[15px]">
             Belum ada unduhan. Tempel link TikTok di atas.
           </p>
+          {restoreButton}
         </div>
       ) : (
         <section className="space-y-3">
@@ -141,9 +163,12 @@ export function DownloadPage() {
             <h2 className="text-muted-foreground text-[13px] font-medium tabular-nums">
               {ids.length} video
             </h2>
-            <Button variant="ghost" size="sm" onClick={() => update([])}>
-              Hapus semua dari daftar
-            </Button>
+            <div className="flex flex-wrap justify-end gap-2">
+              {restoreButton}
+              <Button variant="ghost" size="sm" onClick={() => update([])}>
+                Hapus semua dari daftar
+              </Button>
+            </div>
           </div>
           <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {items.map((m) => (

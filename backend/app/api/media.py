@@ -64,6 +64,21 @@ def upload(
     return [MediaRead.of(m) for m in created]
 
 
+@router.get("/recent")
+def recent_tiktok_media(session: Annotated[Session, Depends(get_session)]) -> list[MediaRead]:
+    """TikTok downloads whose file still exists, newest first (restores the Unduh list)."""
+    rows = session.exec(
+        select(MediaAsset)
+        .where(
+            MediaAsset.source == MediaSource.tiktok_link,
+            col(MediaAsset.status).not_in([MediaStatus.deleted, MediaStatus.failed]),
+        )
+        .order_by(col(MediaAsset.created_at).desc(), col(MediaAsset.id).desc())
+        .limit(100)
+    ).all()
+    return [MediaRead.of(m) for m in rows]
+
+
 @router.get("")
 def list_media(
     session: Annotated[Session, Depends(get_session)],
