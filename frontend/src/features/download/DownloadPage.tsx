@@ -11,7 +11,7 @@ import { api, type Media } from '@/lib/api'
 import { queryKeys } from '@/lib/queryKeys'
 
 const KEY = 'schedler.downloads'
-const MAX = 30
+const MAX = 100 // GET /media takes at most 100 ids
 const IN_PROGRESS = new Set(['pending', 'downloading', 'processing'])
 
 function savedIds(): string[] {
@@ -87,8 +87,8 @@ export function DownloadPage() {
   const items = ids.map((id) => byId.get(id)).filter((m) => m !== undefined)
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="space-y-1.5">
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="mx-auto max-w-3xl space-y-1.5">
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -136,15 +136,25 @@ export function DownloadPage() {
           </p>
         </div>
       ) : (
-        <ul className="space-y-3">
-          {items.map((m) => (
-            <DownloadItem
-              key={m.id}
-              media={m}
-              onRemove={() => update(ids.filter((id) => id !== m.id))}
-            />
-          ))}
-        </ul>
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-muted-foreground text-[13px] font-medium tabular-nums">
+              {ids.length} video
+            </h2>
+            <Button variant="ghost" size="sm" onClick={() => update([])}>
+              Hapus semua dari daftar
+            </Button>
+          </div>
+          <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+            {items.map((m) => (
+              <DownloadItem
+                key={m.id}
+                media={m}
+                onRemove={() => update(ids.filter((id) => id !== m.id))}
+              />
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   )
