@@ -45,6 +45,6 @@ Short records of decisions already made with the owner. Do not reopen them witho
 
 
 ## ADR-011: TikTok 1080p through tikwm, yt-dlp as fallback (2026-12-05)
-**Decision:** `download_tiktok` first asks tikwm (`GET https://www.tikwm.com/api/?url=…&hd=1`, free, no key) for `data.hdplay`, accepts it only on a TikTok CDN or tikwm host, and streams that file. Any failure falls back to yt-dlp as before. The caption comes from `data.title`.
+**Decision:** `download_tiktok` first asks tikwm (`GET https://www.tikwm.com/api/?url=…&hd=1`, free, no key) for `data.hdplay`, accepts it only on a TikTok CDN or tikwm host, and streams that file, retrying after 5 s and 15 s. Only then does a failure fall back to yt-dlp as before. The caption comes from `data.title`.
 **Why:** TikTok's web page, which yt-dlp reads, offers at most 720p (verified on the owner's video: `adapt_lower_720`), and yt-dlp's app-API path returns nothing without a registered device. The app API has the 1080p file (1080×1920 H.265, verified). The owner asked for the same quality ssstik gives.
 **Trade-off:** The owner's video links go to a third-party service that can change or disappear; when it does, downloads silently drop back to 720p. Only the owner's own public videos are sent. Posting is unaffected (still official APIs only).
