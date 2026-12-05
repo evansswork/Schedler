@@ -13,6 +13,7 @@ from app.core.config import get_settings
 from app.core.db import get_engine
 from app.core.security import _login_failures, hash_password
 from app.notify import telegram
+from app.pipeline import download
 from app.publishers import buffer_client, ig_client
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -73,6 +74,7 @@ def env(
     monkeypatch.setattr(ig_client, "RETRY_BASE_S", 0)
     monkeypatch.setattr(buffer_client, "_sleep", _no_sleep)
     monkeypatch.setattr(telegram, "sleep", _no_sleep)
+    monkeypatch.setattr(download, "HD_RETRY_WAITS_S", ())
     with respx.mock(assert_all_mocked=True, assert_all_called=False) as router:
         yield router
     engine.dispose()

@@ -2,6 +2,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 import respx
 from yt_dlp.utils import DownloadError
@@ -300,3 +301,29 @@ async def test_hd_failure_falls_back_to_ytdlp(
         "https://www.tiktok.com/@owner/video/1", tmp_path / "abc", lambda _p: None
     )
     assert result.caption == "caption #fyp"
+
+
+async def test_hd_is_retried_before_falling_back(
+    http: respx.MockRouter, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(download, "HD_RETRY_WAITS_S", (5, 15))
+    waits: list[float] = []
+
+    async def no_sleep(seconds: float) -> None:
+        waits.append(seconds)
+
+    monkeypatch.setattr(download, "sleep", no_sleep)
+    monkeypatch.setattr(download.yt_dlp, "YoutubeDL", None)  # must not be needed
+    cdn = "https://v16-notes.tiktokcdn-us.com/video/hd.mp4"
+    http.get(download.HD_API).mock(
+        side_effect=[
+            httpx.Response(200, json={"code": -1, "msg": "Free Api Limit: 1 request/second."}),
+            httpx.Response(200, json={"code": 0, "data": {"hdplay": cdn, "title": "t"}}),
+        ]
+    )
+    http.get(cdn).respond(content=b"x")
+    result = await download.download_tiktok(
+        "https://www.tiktok.com/@owner/video/1", tmp_path / "abc", lambda _p: None
+    )
+    assert result.caption == "t"
+    assert waits == [5]

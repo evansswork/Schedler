@@ -25,6 +25,8 @@ PROGRESS_STEP = 5
 # tikwm resolves a link to that file on TikTok's own CDN (verified 2026-12-05, see ADR-011).
 HD_API = "https://www.tikwm.com/api/"
 HD_HOSTS = ("tiktokcdn.com", "tiktokcdn-us.com", "tiktokv.com", "tikwm.com")
+# tikwm hiccups (rate limit, timeouts) are short; retry before dropping to yt-dlp's 720p.
+HD_RETRY_WAITS_S = (5, 15)
 
 _PRIVATE = "Videonya private atau sudah dihapus dari TikTok."
 _GEO = "Videonya diblokir di negara server. Upload MP4-nya langsung."
@@ -155,8 +157,12 @@ async def download_tiktok(url: str, dest: Path, on_progress: Callable[[int], Non
     Rate limits and TikTok's on-and-off IP blocks are retried after 20 s, 1 and 2 min."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     url = validate_tiktok_url(url)
-    if hd := await _download_hd(url, dest, on_progress):
-        return hd
+    for hd_wait in (*HD_RETRY_WAITS_S, None):
+        if hd := await _download_hd(url, dest, on_progress):
+            return hd
+        if hd_wait is not None:
+            await sleep(hd_wait)
+    logger.warning("HD source unavailable for %s, falling back to yt-dlp (720p)", url)
     for wait in (*RETRY_WAITS_S, None):
         try:
             return await asyncio.to_thread(_download_sync, url, dest, on_progress)
