@@ -284,3 +284,36 @@ def test_library_lists_videos_with_post_counts(auth_client: TestClient, session:
     assert res.status_code == 200
     posts = {m["id"]: m["posts"] for m in res.json()}
     assert posts == {fresh.id: 0, used.id: 1}
+
+
+def test_delete_media_refuses_while_a_post_still_needs_it(
+    auth_client: TestClient, session: Session
+) -> None:
+    from app.models import Platform, Route, TargetStatus
+
+    account = make_account(session, platform=Platform.youtube, label="YT #1", route=Route.buffer)
+    used = make_media(session, status=MediaStatus.ready)
+    make_target(session, used, account, status=TargetStatus.queued_local)
+    done = make_media(session, status=MediaStatus.ready)
+    make_target(session, done, account, status=TargetStatus.published)
+    busy = make_media(session, status=MediaStatus.processing)
+
+    assert auth_client.delete(f"/api/v1/media/{used.id}").status_code == 409
+    assert auth_client.delete(f"/api/v1/media/{busy.id}").status_code == 409
+    assert auth_client.delete(f"/api/v1/media/{done.id}").status_code == 204
+    assert auth_client.delete(f"/api/v1/media/{done.id}").status_code == 404
+
+    library = {m["id"] for m in auth_client.get("/api/v1/media/library").json()}
+    assert library == {used.id, busy.id}
+
+
+def test_same_link_twice_reuses_the_video(auth_client: TestClient, session: Session) -> None:
+    link = "https://www.tiktok.com/@owner/video/7300000000000000001"
+    first = auth_client.post("/api/v1/media/links", json={"urls": [link]}).json()
+    again = auth_client.post(
+        "/api/v1/media/links",
+        json={"urls": [link, "https://www.tiktok.com/@owner/video/7300000000000000002"]},
+    ).json()
+    assert again[0]["id"] == first[0]["id"]
+    assert again[1]["id"] != first[0]["id"]
+    assert len(session.exec(select(MediaAsset)).all()) == 2

@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## Unreleased
 
+### Added
+- Buat post: delete a video from the library (trash button on each tile). Refused while the video is still processing or used by a post that hasn't gone live
+- Pasting a TikTok link that is already on the server reuses that video instead of downloading a duplicate
+
 ### Fixed
 - Batches of TikTok links process about twice as fast: the next video downloads while the current one converts, and ffmpeg uses the `superfast` preset (same CRF 18)
 - Buat post: account ids saved in the browser from the old server no longer block scheduling ("Akun yang dipilih nggak ditemukan")

@@ -59,12 +59,59 @@ def create_from_links(session: Session, urls: list[str]) -> list[MediaAsset]:
             status_code=422,
             detail={"invalid": invalid},
         )
-    media = [MediaAsset(source=MediaSource.tiktok_link, source_url=u) for u in cleaned]
-    session.add_all(media)
+    # The same link pasted again reuses its video instead of downloading a duplicate.
+    existing = {
+        m.source_url: m
+        for m in session.exec(
+            select(MediaAsset).where(
+                col(MediaAsset.source_url).in_(cleaned),
+                col(MediaAsset.status).not_in([MediaStatus.deleted, MediaStatus.failed]),
+            )
+        )
+    }
+    fresh = [
+        MediaAsset(source=MediaSource.tiktok_link, source_url=u)
+        for u in cleaned
+        if u not in existing
+    ]
+    session.add_all(fresh)
     session.commit()
-    for m in media:
+    for m in fresh:
         session.refresh(m)
-    return media
+    by_url = existing | {m.source_url: m for m in fresh}
+    return [by_url[u] for u in cleaned]
+
+
+def delete_media(session: Session, media_id: str) -> None:
+    """Remove a video from the library and its file, unless a post still needs it."""
+    from app.services.maintenance import FINAL
+
+    media = session.get(MediaAsset, media_id)
+    if media is None or media.status is MediaStatus.deleted:
+        raise DomainError("media_not_found", "Video nggak ditemukan.", status_code=404)
+    if media.status in _IN_FLIGHT:
+        raise DomainError(
+            "media_busy", "Video ini masih diproses. Tunggu selesai, lalu hapus.", status_code=409
+        )
+    open_posts = session.exec(
+        select(func.count())
+        .select_from(PostTarget)
+        .join(Post, col(Post.id) == PostTarget.post_id)
+        .where(Post.media_id == media_id, col(PostTarget.status).not_in(FINAL))
+    ).one()
+    if open_posts:
+        raise DomainError(
+            "media_in_use",
+            f"Video ini masih dipakai {open_posts} post yang belum tayang. "
+            "Batalkan post-nya dulu di Antrian.",
+            status_code=409,
+        )
+    if media.public_url:
+        get_storage(get_settings()).delete(f"{media.public_token}.mp4")
+    media.status, media.public_url, media.file_path = MediaStatus.deleted, None, None
+    session.add(media)
+    log_event(session, EventLevel.info, "media", media_id, "Dihapus dari perpustakaan")
+    session.commit()
 
 
 def create_from_upload(session: Session, filename: str, data: BinaryIO) -> MediaAsset:
