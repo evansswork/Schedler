@@ -16,6 +16,7 @@ from app.publishers.errors import ErrorKind
 from app.publishers.ig_client import IgClient, IgError
 from app.services.events import log_event
 from app.services.notifications import accounts_link, esc, notify
+from app.services.post_options import PostOptions
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +51,7 @@ class AccountUpdate(BaseModel):
     slots: list[str] | None = Field(default=None, max_length=24)
     weekdays: list[int] | None = Field(default=None, min_length=1, max_length=7)
     yt_category_id: str | None = None
+    post_options: PostOptions | None = None  # defaults for new posts on this account
 
     @field_validator("slots")
     @classmethod
@@ -90,7 +92,10 @@ def get_account(session: Session, account_id: str) -> Account:
 
 def update_account(session: Session, account_id: str, body: AccountUpdate) -> Account:
     account = get_account(session, account_id)
-    account.sqlmodel_update(body.model_dump(exclude_unset=True))
+    data = body.model_dump(exclude_unset=True)
+    if body.post_options is not None:
+        data["post_options"] = body.post_options.dump()
+    account.sqlmodel_update(data)
     session.add(account)
     session.commit()
     session.refresh(account)

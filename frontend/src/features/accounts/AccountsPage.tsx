@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils'
 import { BufferDialog } from './BufferDialog'
 import { ConnectGuide } from './ConnectGuide'
 import { CategorySelect } from './CategorySelect'
+import { DefaultOptions } from './DefaultOptions'
 import { SlotEditor } from './SlotEditor'
 import { TokenDialog } from './TokenDialog'
 
@@ -120,6 +121,9 @@ function AccountCard({ account, meter, onShowQueue }: CardProps) {
           <CategorySelect account={account} />
         </div>
       )}
+      <div className="border-t pt-4">
+        <DefaultOptions account={account} />
+      </div>
     </li>
   )
 }

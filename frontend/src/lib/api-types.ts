@@ -263,6 +263,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/media/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recent Tiktok Media
+         * @description TikTok downloads whose file still exists, newest first (restores the Unduh list).
+         */
+        get: operations["recent_tiktok_media_api_v1_media_recent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/media": {
         parameters: {
             query?: never;
@@ -621,6 +641,10 @@ export interface components {
             yt_category_id: string | null;
             /** Buffer Channel Id */
             buffer_channel_id: string | null;
+            /** Post Options */
+            post_options: {
+                [key: string]: unknown;
+            };
         };
         /** AccountUpdate */
         AccountUpdate: {
@@ -630,6 +654,7 @@ export interface components {
             weekdays?: number[] | null;
             /** Yt Category Id */
             yt_category_id?: string | null;
+            post_options?: components["schemas"]["PostOptions"] | null;
         };
         /** ActivityRead */
         ActivityRead: {
@@ -877,6 +902,7 @@ export interface components {
             caption?: string | null;
             /** Title */
             title?: string | null;
+            options?: components["schemas"]["PostOptions"] | null;
         };
         /** PostBatchIn */
         PostBatchIn: {
@@ -906,6 +932,38 @@ export interface components {
                 [key: string]: components["schemas"]["PlatformText"];
             };
         };
+        /**
+         * PostOptions
+         * @description Every field is optional: None means the platform's own default.
+         */
+        PostOptions: {
+            /** Isaigenerated */
+            isAiGenerated?: boolean | null;
+            /** Thumbnailoffset */
+            thumbnailOffset?: number | null;
+            /** Privacy */
+            privacy?: ("public" | "unlisted" | "private") | null;
+            /** Madeforkids */
+            madeForKids?: boolean | null;
+            /** Notifysubscribers */
+            notifySubscribers?: boolean | null;
+            /** License */
+            license?: ("youtube" | "creativeCommon") | null;
+            /** Embeddable */
+            embeddable?: boolean | null;
+            /** Firstcomment */
+            firstComment?: string | null;
+            /** Collaborators */
+            collaborators?: string[] | null;
+            /** Shouldsharetofeed */
+            shouldShareToFeed?: boolean | null;
+            /** Trialreelgraduationstrategy */
+            trialReelGraduationStrategy?: ("automatic" | "manual") | null;
+            /** Isbrandedcontent */
+            isBrandedContent?: boolean | null;
+            /** Isbrandorganic */
+            isBrandOrganic?: boolean | null;
+        };
         /** RescheduleIn */
         RescheduleIn: {
             /** Ids */
@@ -932,6 +990,7 @@ export interface components {
             caption?: string | null;
             /** Title */
             title?: string | null;
+            options?: components["schemas"]["PostOptions"] | null;
         };
         /** TargetRead */
         TargetRead: {
@@ -950,6 +1009,10 @@ export interface components {
             /** Title */
             title: string | null;
             yt_kind: components["schemas"]["YtKind"] | null;
+            /** Options */
+            options: {
+                [key: string]: unknown;
+            };
             /** Published Url */
             published_url: string | null;
             /** Last Error Human */
@@ -1453,6 +1516,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recent_tiktok_media_api_v1_media_recent_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaRead"][];
                 };
             };
         };

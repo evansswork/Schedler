@@ -188,6 +188,13 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
   const platforms = [
     ...new Set(accounts.filter((a) => accountIds.includes(a.id)).map((a) => a.platform)),
   ]
+  // Per platform, the options of the first selected account show until the owner changes them.
+  const defaults = Object.fromEntries(
+    accounts
+      .filter((a) => accountIds.includes(a.id))
+      .reverse()
+      .map((a) => [a.platform, a.post_options]),
+  )
   const warnings = accountWarnings(accounts, accountIds, readyMedia)
   const summary =
     rows.length && accountIds.length
@@ -235,6 +242,7 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
                     media={media.get(field.mediaId)}
                     row={rows[i] ?? field}
                     platforms={platforms}
+                    defaults={defaults}
                     time={mode === 'exact' ? (rows[i]?.time ?? '') : null}
                     onCaption={(v) => {
                       form.setValue(`rows.${i}.caption`, v)

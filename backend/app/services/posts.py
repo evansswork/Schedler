@@ -21,6 +21,7 @@ from app.models import (
 from app.publishers import get_publisher
 from app.publishers.base import Publisher
 from app.publishers.errors import PublishError
+from app.services.post_options import PostOptions
 from app.services.routing import youtube_kind
 from app.services.slots import next_free_slots
 
@@ -37,6 +38,7 @@ class PlatformText(BaseModel):
 
     caption: str | None = None
     title: str | None = Field(default=None, max_length=100)  # YouTube only
+    options: PostOptions | None = None  # None: the account's defaults
 
 
 class PostItemIn(BaseModel):
@@ -150,6 +152,9 @@ def create_batch(session: Session, batch: PostBatchIn) -> list[PostTarget]:
                     account_id=account_id,
                     caption=item.caption_for(account.platform) or caption,
                     title=(own.title or None) if own else None,
+                    options=(
+                        own.options.dump() if own and own.options else dict(account.post_options)
+                    ),
                     yt_kind=yt_kind,
                     scheduled_at=(
                         slot_times[account_id][index] if slot_times else item.scheduled_at
@@ -214,10 +219,11 @@ async def reschedule(session: Session, body: RescheduleIn) -> list[PostTarget]:
 class TargetEdit(BaseModel):
     caption: str | None = None
     title: str | None = Field(default=None, max_length=100)  # YouTube only; "" clears it
+    options: PostOptions | None = None  # replaces all options when given
 
 
 async def edit_target(session: Session, target_id: str, body: TargetEdit) -> PostTarget:
-    """Change the caption (and YouTube title) of a post that has not gone out yet."""
+    """Change the caption, YouTube title or options of a post that has not gone out yet."""
     target = _target(session, target_id)
     if target.status not in RESCHEDULABLE:
         raise DomainError(
@@ -242,6 +248,8 @@ async def edit_target(session: Session, target_id: str, body: TargetEdit) -> Pos
     target.caption = caption
     if body.title is not None:
         target.title = body.title.strip() or None
+    if body.options is not None:
+        target.options = body.options.dump()
     session.add(target)
     session.commit()
     return target

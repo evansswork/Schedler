@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
-import type { Media, Platform } from '@/lib/api'
+import type { Media, Platform, PostOptions } from '@/lib/api'
 import { formatDuration } from '@/lib/format'
 
 import { CaptionTabs } from './CaptionTabs'
@@ -16,6 +16,7 @@ type Props = {
   media: Media | undefined
   row: Row
   platforms: Platform[]
+  defaults: Partial<Record<Platform, PostOptions>>
   time: string | null // null: the time comes from the account slots
   onCaption: (value: string) => void
   onOverride: (platform: Platform, patch: Override) => void
@@ -46,7 +47,8 @@ export function StatusLine({ media }: { media: Media | undefined }) {
 }
 
 export function VideoRow(props: Props) {
-  const { index, media, row, platforms, time, onCaption, onOverride, onTime, onRemove } = props
+  const { index, media, row, platforms, defaults, time, onCaption, onOverride, onTime, onRemove } =
+    props
   const n = index + 1
   return (
     <li className="flex gap-3 rounded-xl border p-3">
@@ -85,6 +87,8 @@ export function VideoRow(props: Props) {
           row={row}
           platforms={platforms}
           videoUrl={media?.public_url ?? null}
+          durationS={media?.duration_s ?? null}
+          defaults={defaults}
           placeholder={
             media?.status === 'ready' ? 'Caption' : 'Caption (diisi otomatis dari TikTok)'
           }

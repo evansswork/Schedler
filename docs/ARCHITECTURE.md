@@ -40,6 +40,7 @@ Account
   token_enc?, token_expires_at?                      # IG long-lived token (Fernet-encrypted)
   timezone (default Asia/Jakarta), slots: JSON ["11:00","19:00"], weekdays: JSON [1..7]
   active: bool, created_at, updated_at
+  post_options: JSON {}        # default per-post options (PostOptions, Buffer field names)
 
 MediaAsset
   id, source: tiktok_link|upload, source_url?, source_caption?
@@ -54,6 +55,7 @@ Post                         # one logical post = one media + shared defaults
 PostTarget                   # one per account; the unit that gets scheduled and published
   id, post_id → Post, account_id → Account
   title?, caption, yt_kind?: short|video
+  options: JSON {}              # PostOptions copied from Account.post_options unless set per post
   scheduled_at (UTC), schedule_mode: exact|slot
   status: draft|waiting_media|queued_local|sent_to_buffer|publishing|published|failed|cancelled|manual_required
   provider_ref?   # Buffer post id or IG container/media id

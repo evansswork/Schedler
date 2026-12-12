@@ -93,6 +93,11 @@ describe('per-platform captions', () => {
     expect(apiOverrides(row)).toEqual({ youtube: { title: 'Judul' } })
   })
 
+  it('sends options once set, even with no text', () => {
+    const row = { ...base, overrides: { youtube: { options: { madeForKids: false } } } }
+    expect(apiOverrides(row)).toEqual({ youtube: { options: { madeForKids: false } } })
+  })
+
   it('counts hashtags', () => {
     expect(hashtagCount('#a #b c#d #e_f')).toBe(3)
   })

@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
@@ -33,6 +33,7 @@ class AccountRead(SQLModel):
     weekdays: list[int]
     yt_category_id: str | None
     buffer_channel_id: str | None
+    post_options: dict[str, Any]
 
     @classmethod
     def of(cls, a: Account) -> AccountRead:
