@@ -96,6 +96,14 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accountIds))
   }, [rows, accountIds, mode])
 
+  // A saved draft can hold ids of accounts that no longer exist (e.g. after moving servers):
+  // drop them, or every submit is refused.
+  useEffect(() => {
+    if (!accounts.length) return
+    const known = accountIds.filter((id) => accounts.some((a) => a.id === id))
+    if (known.length !== accountIds.length) form.setValue('accountIds', known)
+  }, [accounts, accountIds, form])
+
   const presetTime = preset?.at ? toWibInput(new Date(preset.at)) : null
   const handled = useRef<ComposerPreset | null>(null) // StrictMode runs effects twice
   useEffect(() => {
