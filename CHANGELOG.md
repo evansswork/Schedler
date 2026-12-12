@@ -5,6 +5,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## Unreleased
 
 ### Fixed
+- Batches of TikTok links process about twice as fast: the next video downloads while the current one converts, and ffmpeg uses the `superfast` preset (same CRF 18)
 - Buat post: account ids saved in the browser from the old server no longer block scheduling ("Akun yang dipilih nggak ditemukan")
 - TikTok downloads are sharper: best video + separate audio are merged (720p instead of the 540p combined file), re-encode at CRF 18
 - The Telegram bot token no longer appears in the server log (httpx request lines are silenced)

@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -27,6 +28,11 @@ HD_API = "https://www.tikwm.com/api/"
 HD_HOSTS = ("tiktokcdn.com", "tiktokcdn-us.com", "tiktokv.com", "tikwm.com")
 # tikwm hiccups (rate limit, timeouts) are short; retry before dropping to yt-dlp's 720p.
 HD_RETRY_WAITS_S = (5, 15)
+# Two videos download at once (services/media); space out tikwm API calls so its free
+# limit (about one request a second) never pushes a video down to 720p.
+API_GAP_S = 1.5
+_api_lock = asyncio.Lock()
+_api_last = 0.0
 
 _PRIVATE = "Videonya private atau sudah dihapus dari TikTok."
 _GEO = "Videonya diblokir di negara server. Upload MP4-nya langsung."
@@ -114,6 +120,15 @@ def _download_sync(url: str, dest: Path, on_progress: Callable[[int], None]) -> 
     return Downloaded(path=path, caption=(info.get("description") or "").strip())
 
 
+async def _api_turn() -> None:
+    global _api_last
+    async with _api_lock:
+        wait = _api_last + API_GAP_S - time.monotonic()
+        if wait > 0:
+            await sleep(wait)
+        _api_last = time.monotonic()
+
+
 async def _download_hd(
     url: str, dest: Path, on_progress: Callable[[int], None]
 ) -> Downloaded | None:
@@ -121,6 +136,7 @@ async def _download_hd(
     path = dest.with_suffix(".mp4")
     try:
         async with httpx.AsyncClient(timeout=60, follow_redirects=True) as client:
+            await _api_turn()
             res = await client.get(HD_API, params={"url": url, "hd": 1})
             body = res.json()
             data = body.get("data") or {}

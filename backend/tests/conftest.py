@@ -82,6 +82,7 @@ def env(
     monkeypatch.setattr(youtube_client, "_sleep", _no_sleep)
     monkeypatch.setattr(telegram, "sleep", _no_sleep)
     monkeypatch.setattr(download, "HD_RETRY_WAITS_S", ())
+    monkeypatch.setattr(download, "API_GAP_S", 0)
     with respx.mock(assert_all_mocked=True, assert_all_called=False) as router:
         yield router
     engine.dispose()

@@ -98,7 +98,7 @@ waiting_media / queued_local / failed ──user cancel──▶ cancelled  (pub
 
 | Job | Every | What it does |
 |---|---|---|
-| `process_media` | 30 s | Picks `pending` media: download (yt-dlp), probe, normalize, store, set `public_url`, mark `ready`; moves its targets to `queued_local` |
+| `process_media` | 30 s | Two workers (downloads overlap, one ffmpeg at a time) pick `pending` media: download (yt-dlp), probe, normalize, store, set `public_url`, mark `ready`; moves its targets to `queued_local` |
 | `publish_ig_due` | 1 min | One step per IG target with `scheduled_at <= now + 5 min` (and `next_attempt_at` passed): `submit` creates the REELS container (`provider_ref`); `sync` polls `status_code` and, once `FINISHED` and due, checks quota → `media_publish` → permalink. A container already `PUBLISHED` (crash recovery) is just marked published |
 | `buffer_refill` | 1 min | Per Buffer account: count our own `sent_to_buffer` targets (no API call). If < 10, send the earliest `queued_local` targets with `dueAt = scheduled_at` (now + 2 min if already past). Skipped while the API budget is low |
 | `youtube_extras` | 2 min | Published YouTube targets (last 3 days) whose options ask for tags, playlists or a thumbnail: find the video id (Buffer link, else newest uploads by title), run the missing steps, record each in `yt_extras`; retry 5 min (quota: wait without counting), fail after 3 tries with a Telegram note (ADR-012) |
