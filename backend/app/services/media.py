@@ -24,7 +24,12 @@ from app.models import (
     PostTarget,
     TargetStatus,
 )
-from app.pipeline.download import download_tiktok, validate_tiktok_url
+from app.pipeline.download import (
+    canonical_tiktok_url,
+    download_tiktok,
+    validate_tiktok_url,
+    video_id,
+)
 from app.pipeline.normalize import normalize
 from app.pipeline.probe import ProbeResult
 from app.services.events import log_event
@@ -59,27 +64,37 @@ def create_from_links(session: Session, urls: list[str]) -> list[MediaAsset]:
             status_code=422,
             detail={"invalid": invalid},
         )
-    # The same link pasted again reuses its video instead of downloading a duplicate.
-    existing = {
-        m.source_url: m
-        for m in session.exec(
-            select(MediaAsset).where(
-                col(MediaAsset.source_url).in_(cleaned),
-                col(MediaAsset.status).not_in([MediaStatus.deleted, MediaStatus.failed]),
-            )
+    # The same video pasted again (any link form) reuses it instead of downloading a duplicate.
+    canonical = [canonical_tiktok_url(u) for u in cleaned]
+    keys = [video_id(u) or u for u in canonical]
+    by_key: dict[str, MediaAsset] = {}
+    fresh: list[MediaAsset] = []
+    for key, url in zip(keys, canonical, strict=True):
+        if key in by_key:
+            continue
+        same = (
+            col(MediaAsset.source_url).contains(f"/video/{key}")
+            if key != url
+            else col(MediaAsset.source_url) == url
         )
-    }
-    fresh = [
-        MediaAsset(source=MediaSource.tiktok_link, source_url=u)
-        for u in cleaned
-        if u not in existing
-    ]
+        candidates = session.exec(
+            select(MediaAsset)
+            .where(same, col(MediaAsset.status).not_in([MediaStatus.deleted, MediaStatus.failed]))
+            .order_by(col(MediaAsset.created_at))
+        )
+        # LIKE also matches a longer id that starts with this one; compare the id exactly.
+        found = next(
+            (m for m in candidates if (video_id(m.source_url or "") or m.source_url) == key), None
+        )
+        if found is None:
+            found = MediaAsset(source=MediaSource.tiktok_link, source_url=url)
+            fresh.append(found)
+        by_key[key] = found
     session.add_all(fresh)
     session.commit()
     for m in fresh:
         session.refresh(m)
-    by_url = existing | {m.source_url: m for m in fresh}
-    return [by_url[u] for u in cleaned]
+    return [by_key[k] for k in keys]
 
 
 def delete_media(session: Session, media_id: str) -> None:

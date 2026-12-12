@@ -255,10 +255,8 @@ export function ComposePage({ accounts, preset, onPresetUsed }: Props) {
       : mode === 'now'
         ? rows.map(() => new Date().toISOString())
         : []
-  const warnings = [
-    ...accountWarnings(accounts, accountIds, readyMedia),
-    ...youtubeDayWarnings(accounts, accountIds, sameDay.data ?? [], planned),
-  ]
+  const warnings = accountWarnings(accounts, accountIds, readyMedia)
+  const dayWarnings = youtubeDayWarnings(accounts, accountIds, sameDay.data ?? [], planned)
   const summary =
     rows.length && accountIds.length
       ? `${rows.length} video siap dijadwalkan ke ${accountIds.length} akun`
@@ -386,14 +384,23 @@ export function ComposePage({ accounts, preset, onPresetUsed }: Props) {
                 {submitMessage}
               </p>
             )}
+            {dayWarnings.map((w) => (
+              <p key={w} className="text-status-waiting text-[13px]">
+                {w}
+              </p>
+            ))}
             <div className="flex items-center justify-between gap-3">
               <p className="text-muted-foreground text-[13px]">{summary}</p>
               <Button size="lg" onClick={submit} disabled={schedule.isPending}>
                 {schedule.isPending
                   ? 'Mengirim…'
                   : mode === 'now'
-                    ? 'Posting sekarang'
-                    : 'Jadwalkan'}
+                    ? dayWarnings.length
+                      ? 'Tetap posting sekarang'
+                      : 'Posting sekarang'
+                    : dayWarnings.length
+                      ? 'Tetap jadwalkan'
+                      : 'Jadwalkan'}
               </Button>
             </div>
           </div>
