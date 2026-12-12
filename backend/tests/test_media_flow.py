@@ -160,6 +160,35 @@ async def test_concurrent_job_runs_process_each_media_once(
     assert fake_download == ["https://www.tiktok.com/@owner/video/1"]
 
 
+async def test_two_workers_process_every_pending_video(
+    session: Session, fake_download: list[str]
+) -> None:
+    """Both workers drain the queue in one run, each video processed once."""
+    for i in range(3):
+        make_media(session, source_url=f"https://www.tiktok.com/@owner/video/{i}")
+    await process_media_job()
+    assert sorted(fake_download) == [f"https://www.tiktok.com/@owner/video/{i}" for i in range(3)]
+    statuses = session.exec(select(MediaAsset.status)).all()
+    assert statuses == [MediaStatus.ready] * 3
+
+
+async def test_tikwm_calls_are_spaced(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.pipeline import download
+
+    waits: list[float] = []
+
+    async def fake_sleep(s: float) -> None:
+        waits.append(s)
+
+    monkeypatch.setattr(download, "sleep", fake_sleep)
+    monkeypatch.setattr(download, "API_GAP_S", 1.5)
+    monkeypatch.setattr(download, "_api_last", 0.0)
+    await download._api_turn()
+    await download._api_turn()
+    assert len(waits) == 1
+    assert 1.4 < waits[0] <= 1.5
+
+
 def test_reset_stuck_media_after_restart(session: Session) -> None:
     stuck = make_media(session, status=MediaStatus.downloading, progress_pct=60)
     done = make_media(session, status=MediaStatus.ready)
