@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { RotateCcw, X } from 'lucide-react'
+import { CalendarClock, RotateCcw, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -17,11 +17,25 @@ import { api, type Target } from '@/lib/api'
 import { formatWIB } from '@/lib/format'
 import { queryKeys } from '@/lib/queryKeys'
 
+import { RescheduleDialog } from './RescheduleDialog'
 import { postsName } from './status'
 
 function useRefreshTargets() {
   const queryClient = useQueryClient()
   return () => queryClient.invalidateQueries({ queryKey: queryKeys.allTargets })
+}
+
+/** "Ubah jadwal" for a failed post: moving it puts it back in the queue. */
+export function RescheduleButton({ target }: { target: Target }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="outline" size="lg" onClick={() => setOpen(true)}>
+        <CalendarClock aria-hidden /> Ubah jadwal
+      </Button>
+      <RescheduleDialog targets={[target]} open={open} onOpenChange={setOpen} />
+    </>
+  )
 }
 
 export function RetryButton({ target, compact = false }: { target: Target; compact?: boolean }) {

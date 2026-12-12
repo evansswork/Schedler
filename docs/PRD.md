@@ -55,7 +55,7 @@ A single user: the owner. Technical enough to run VS Code and a VPS with guidanc
 
 **Publishing**
 - FR-13 IG direct: the worker publishes at the scheduled time (container → poll status → publish). It checks the account's publishing quota first.
-- FR-14 Buffer: keep each Buffer channel topped up to ≤ 10 queued posts, earliest first. The rest is held locally and sent when slots free up.
+- FR-14 Buffer: keep each Buffer channel topped up to ≤ 10 queued posts, earliest first. The rest is held locally and sent when slots free up. YouTube via Buffer takes at most 2 posts per channel per day: slot filling skips full days, the composer warns, and a rejected post fails with a "move it to another day" message.
 - FR-15 Automatic retry up to 3 times with backoff. After that, mark as failed with a human-readable reason.
 - FR-16 Sync published status and post URLs back into Schedler.
 

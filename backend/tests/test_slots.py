@@ -174,3 +174,12 @@ def test_free_slots_endpoint(auth_client: TestClient, session: Session) -> None:
     res = auth_client.get("/api/v1/slots/free", params={"account_ids": account.id, "end": end})
     assert res.status_code == 200, res.text
     assert 5 * 30 <= len(res.json()[account.id]) <= 5 * 31
+
+
+def test_youtube_via_buffer_gets_at_most_two_posts_per_day() -> None:
+    from collections import Counter
+
+    yt = Account(platform="youtube", label="YT #1", route="buffer")
+    # Default slots: 5 per evening. One post already went out on Tuesday.
+    got = slot_times(yt, TUESDAY_19_WIB, 3, set(), Counter({TUESDAY_19_WIB.date(): 1}))
+    assert got == [utc(24, 12), utc(25, 12), utc(25, 13)]

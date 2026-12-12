@@ -1,0 +1,1 @@
+{"data": {"createPost": {"__typename": "LimitReachedError", "message": "You have already scheduled the maximum number of posts YouTube allows in a day (2). Please consider scheduling this post for another day."}}}

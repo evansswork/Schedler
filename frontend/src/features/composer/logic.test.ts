@@ -10,6 +10,7 @@ import {
   nowTimes,
   parseLinks,
   submitError,
+  youtubeDayWarnings,
   type ComposerValues,
 } from './logic'
 
@@ -108,4 +109,16 @@ describe('nowTimes', () => {
     const now = new Date('2026-12-02T12:00:00Z')
     expect(nowTimes(2, now)).toEqual(['2026-12-02T12:02:00.000Z', '2026-12-02T12:03:00.000Z'])
   })
+})
+
+test('youtubeDayWarnings flags a third YouTube post via Buffer on the same WIB day', () => {
+  const yt = { id: 'y', label: 'YT #1', platform: 'youtube', route: 'buffer' } as Account
+  const ig = { id: 'i', label: 'IG #1', platform: 'ig', route: 'buffer' } as Account
+  // 21.25 WIB on 12 Dec is already taken; 00.30 WIB is the next day.
+  const existing = [{ scheduled_at: '2026-12-12T14:25:00Z', account: yt }]
+  const planned = ['2026-12-12T15:30:00Z', '2026-12-12T16:30:00Z', '2026-12-12T17:30:00Z']
+  const got = youtubeDayWarnings([yt, ig], ['y', 'i'], existing, planned)
+  expect(got).toHaveLength(1)
+  expect(got[0]).toMatch(/^YT #1: 12 Des jadi 3 post/)
+  expect(youtubeDayWarnings([yt], ['y'], existing, planned.slice(0, 1))).toEqual([])
 })
