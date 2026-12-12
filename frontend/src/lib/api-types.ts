@@ -283,6 +283,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/media/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Media Library
+         * @description Every video still on the server, for picking in Buat post without pasting a link.
+         */
+        get: operations["media_library_api_v1_media_library_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/media": {
         parameters: {
             query?: never;
@@ -928,6 +948,40 @@ export interface components {
         IgTokenIn: {
             /** Token */
             token: string;
+        };
+        /** LibraryItem */
+        LibraryItem: {
+            /** Id */
+            id: string;
+            source: components["schemas"]["MediaSource"];
+            /** Source Url */
+            source_url: string | null;
+            /** Source Caption */
+            source_caption: string | null;
+            status: components["schemas"]["MediaStatus"];
+            /** Progress Pct */
+            progress_pct: number;
+            /** Public Url */
+            public_url: string | null;
+            /** Width */
+            width: number | null;
+            /** Height */
+            height: number | null;
+            /** Duration S */
+            duration_s: number | null;
+            orientation: components["schemas"]["Orientation"] | null;
+            /** Error */
+            error: string | null;
+            yt_kind?: components["schemas"]["YtKind"] | null;
+            /**
+             * Warnings
+             * @default {}
+             */
+            warnings: {
+                [key: string]: string[];
+            };
+            /** Posts */
+            posts: number;
         };
         /** LinksIn */
         LinksIn: {
@@ -1690,6 +1744,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MediaRead"][];
+                };
+            };
+        };
+    };
+    media_library_api_v1_media_library_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryItem"][];
                 };
             };
         };

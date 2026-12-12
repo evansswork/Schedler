@@ -5,6 +5,7 @@ import {
   History,
   House,
   ListVideo,
+  Plus,
   Settings,
   UserCog,
 } from 'lucide-react'
@@ -12,6 +13,7 @@ import { useSyncExternalStore, type ComponentType } from 'react'
 
 export const PAGES = {
   beranda: 'Beranda',
+  buat: 'Buat post',
   kalender: 'Kalender',
   antrian: 'Antrian',
   unduh: 'Unduh TikTok',
@@ -24,6 +26,7 @@ export type Page = keyof typeof PAGES
 
 export const ICONS: Record<Page, ComponentType<{ className?: string; 'aria-hidden'?: boolean }>> = {
   beranda: House,
+  buat: Plus,
   kalender: CalendarDays,
   antrian: ListVideo,
   unduh: Download,

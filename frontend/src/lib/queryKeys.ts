@@ -8,6 +8,7 @@ export const queryKeys = {
   targets: (statuses: readonly TargetStatus[]) => ['targets', statuses] as const,
   targetsRange: (start: string, end: string) => ['targets', 'range', start, end] as const,
   allTargets: ['targets'] as const,
+  mediaLibrary: ['media-library'] as const,
   health: ['health'] as const,
   templates: ['templates'] as const,
   config: ['config'] as const,

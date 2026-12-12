@@ -79,6 +79,19 @@ def recent_tiktok_media(session: Annotated[Session, Depends(get_session)]) -> li
     return [MediaRead.of(m) for m in rows]
 
 
+class LibraryItem(MediaRead):
+    posts: int  # posts made with this video (cancelled ones excluded)
+
+
+@router.get("/library")
+def media_library(session: Annotated[Session, Depends(get_session)]) -> list[LibraryItem]:
+    """Every video still on the server, for picking in Buat post without pasting a link."""
+    return [
+        LibraryItem(**MediaRead.of(m).model_dump(), posts=n)
+        for m, n in media_service.library(session)
+    ]
+
+
 @router.get("")
 def list_media(
     session: Annotated[Session, Depends(get_session)],
