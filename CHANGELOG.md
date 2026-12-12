@@ -4,10 +4,6 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## Unreleased
 
-### Added
-- Buat post: delete a video from the library (trash button on each tile). Refused while the video is still processing or used by a post that hasn't gone live
-- Pasting a TikTok link that is already on the server reuses that video instead of downloading a duplicate
-
 ### Fixed
 - Batches of TikTok links process about twice as fast: the next video downloads while the current one converts, and ffmpeg uses the `superfast` preset (same CRF 18)
 - Buat post: account ids saved in the browser from the old server no longer block scheduling ("Akun yang dipilih nggak ditemukan")
@@ -18,6 +14,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - TikTok downloads from the VPS: "IP address is blocked" is now treated as a temporary limit and retried (20 s, 1 min, 2 min) instead of failing as "pengunduh bermasalah"
 
 ### Added
+- Buat post: delete a video from the library (trash button on each tile). Refused while the video is still processing or used by a post that hasn't gone live
+- Pasting a TikTok link that is already on the server reuses that video instead of downloading a duplicate
 - Buat post is now its own page (`#/buat`): pick videos already downloaded or uploaded from a library (no need to paste the link again, already-posted ones are marked), with the queue and next empty slots of the chosen accounts alongside (`GET /media/library`)
 - YouTube Data API (optional, ADR-012): connect a channel in Akun & slot, then pick playlists (or create one), tags and a custom thumbnail per account or per post. Schedler applies them a few minutes after Buffer publishes the video; failures are retried and reported on Telegram. Google OAuth client is set in Pengaturan
 - Post options per platform, set per account (Akun & slot → "Opsi bawaan post") and overridable per post in the composer and edit dialog: YouTube visibility, made for kids, notify subscribers, license, embedding, AI label, cover frame; Instagram first comment, collaborators, Trial Reel, share to feed, AI label, cover frame; TikTok paid partnership, own-brand promotion, AI label. Sent to Buffer as post metadata
