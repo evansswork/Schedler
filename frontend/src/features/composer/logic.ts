@@ -1,4 +1,4 @@
-import type { Account, Media, Platform, PostOptions, ScheduleMode } from '@/lib/api'
+import type { Account, Media, Platform, PostOptions, ScheduleMode, Target } from '@/lib/api'
 import { fromWibInput, toWibInput } from '@/lib/format'
 
 // options: set once the owner touches them; until then each account's defaults apply
@@ -122,4 +122,41 @@ export function accountWarnings(accounts: Account[], selected: string[], media: 
     }
   }
   return [...out]
+}
+
+/** Mirrors YT_BUFFER_PER_DAY in backend/app/services/slots.py (Buffer's undocumented cap). */
+export const YT_BUFFER_PER_DAY = 2
+const dayLabel = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'Asia/Jakarta',
+})
+
+/** YouTube-via-Buffer accounts whose WIB day would get more than 2 posts with `planned`. */
+export function youtubeDayWarnings(
+  accounts: Account[],
+  selected: string[],
+  existing: Pick<Target, 'scheduled_at' | 'account'>[],
+  planned: string[],
+): string[] {
+  const day = (iso: string) => toWibInput(new Date(iso)).slice(0, 10)
+  const plannedDays = new Set(planned.map(day))
+  const out: string[] = []
+  for (const a of accounts) {
+    if (!selected.includes(a.id) || a.platform !== 'youtube' || a.route !== 'buffer') continue
+    const perDay = new Map<string, number>()
+    for (const iso of [
+      ...existing.filter((t) => t.account.id === a.id).map((t) => t.scheduled_at),
+      ...planned,
+    ])
+      perDay.set(day(iso), (perDay.get(day(iso)) ?? 0) + 1)
+    for (const [d, n] of [...perDay].sort()) {
+      if (n <= YT_BUFFER_PER_DAY || !plannedDays.has(d)) continue
+      const label = dayLabel.format(new Date(`${d}T12:00:00+07:00`))
+      out.push(
+        `${a.label}: ${label} jadi ${n} post. Buffer cuma terima ${YT_BUFFER_PER_DAY} post YouTube per hari, sisanya gagal. Pilih hari lain atau pakai "Slot berikutnya".`,
+      )
+    }
+  }
+  return out
 }

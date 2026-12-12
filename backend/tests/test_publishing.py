@@ -304,6 +304,27 @@ def test_reschedule_moves_queued_targets_only(
     assert res.json()["error"]["code"] == "time_in_past"
 
 
+def test_reschedule_requeues_a_failed_target(
+    auth_client: TestClient, session: Session, media: MediaAsset, ig: Account
+) -> None:
+    soon = (utcnow() + timedelta(days=1)).replace(microsecond=0)
+    t = make_target(
+        session,
+        media,
+        ig,
+        scheduled_at=soon,
+        status=TargetStatus.failed,
+        attempts=3,
+        last_error_human="Buffer cuma boleh 2 post YouTube per hari",
+    )
+    res = auth_client.patch(
+        "/api/v1/targets/reschedule", json={"ids": [t.id], "scheduled_at": soon.isoformat()}
+    )
+    assert res.status_code == 200, res.text
+    t = reload(session, t)
+    assert (t.status, t.attempts, t.last_error_human) == (TargetStatus.queued_local, 0, None)
+
+
 def test_retry_resets_a_failed_target(
     auth_client: TestClient, session: Session, media: MediaAsset, ig: Account
 ) -> None:

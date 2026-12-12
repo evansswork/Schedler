@@ -61,6 +61,7 @@ export function TargetRow({ t, selected = false, onSelect }: Props) {
   const [open, setOpen] = useState<Open>(null)
   const close = (o: boolean) => !o && setOpen(null)
   const editable = RESCHEDULABLE.includes(t.status)
+  const movable = editable || t.status === 'failed' // moving a failed post queues it again
   const youtube = t.account.platform === 'youtube'
   // An automatic YouTube title is the first caption line; do not show that line twice.
   const text = youtube && !t.title ? t.caption.split('\n').slice(1).join('\n').trim() : t.caption
@@ -125,7 +126,7 @@ export function TargetRow({ t, selected = false, onSelect }: Props) {
         {t.last_error_human && <p className="text-destructive text-[13px]">{t.last_error_human}</p>}
       </div>
       <div className="flex shrink-0 items-start gap-0.5">
-        {editable && (
+        {movable && (
           <Button
             variant="ghost"
             size="lg"

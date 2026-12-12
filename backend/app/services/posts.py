@@ -200,13 +200,16 @@ async def reschedule(session: Session, body: RescheduleIn) -> list[PostTarget]:
     targets = [_target(session, i) for i in dict.fromkeys(body.ids)]
     if not targets:
         raise DomainError("no_targets", "Pilih minimal satu post.", status_code=422)
-    if any(t.status not in RESCHEDULABLE for t in targets):
+    # A failed post can be moved too (e.g. Buffer's YouTube daily cap): it is queued again.
+    if any(t.status not in (*RESCHEDULABLE, TargetStatus.failed) for t in targets):
         raise DomainError(
             "not_reschedulable",
             "Post yang lagi diproses atau sudah tayang nggak bisa dipindah jadwalnya.",
             status_code=409,
         )
     for t in targets:
+        if t.status is TargetStatus.failed:
+            _requeue(session, t)
         if t.status is TargetStatus.sent_to_buffer:  # Buffer first, so both stay in step
             await _on_platform(session, t, lambda p, t=t: p.reschedule(t, body.scheduled_at))
         t.scheduled_at = body.scheduled_at
@@ -259,6 +262,13 @@ def retry(session: Session, target_id: str) -> PostTarget:
     target = _target(session, target_id)
     if target.status is not TargetStatus.failed:
         raise DomainError("not_failed", "Cuma post yang gagal yang bisa dicoba lagi.", 409)
+    _requeue(session, target)
+    session.commit()
+    return target
+
+
+def _requeue(session: Session, target: PostTarget) -> None:
+    """Put a failed post back in the queue, if its video is still there."""
     media = session.exec(
         select(MediaAsset)
         .join(Post, col(Post.media_id) == MediaAsset.id)
@@ -287,8 +297,6 @@ def retry(session: Session, target_id: str) -> PostTarget:
         }
     )
     session.add(target)
-    session.commit()
-    return target
 
 
 async def cancel(session: Session, target_id: str) -> PostTarget:

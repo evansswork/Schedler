@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { pageHref } from '@/app/route'
 import { useHealth } from '@/features/health/useHealth'
-import { CancelButton, RetryButton } from '@/features/targets/actions'
+import { CancelButton, RescheduleButton, RetryButton } from '@/features/targets/actions'
 import { formatWIB } from '@/lib/format'
 
 import { ManualItem } from './ManualItem'
@@ -141,6 +141,7 @@ export function AttentionPage() {
                   </p>
                 </div>
                 <div className="ml-auto flex items-center gap-1 self-center">
+                  <RescheduleButton target={t} />
                   <RetryButton target={t} />
                   <CancelButton target={t} />
                 </div>

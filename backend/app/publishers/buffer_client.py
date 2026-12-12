@@ -56,6 +56,9 @@ AUTH_FAILED = "API key Buffer ditolak. Cek BUFFER_API_KEYS di .env."
 UNAVAILABLE = "Buffer lagi gangguan."
 RATE_LIMITED = "Buffer lagi membatasi permintaan."
 
+# Buffer refuses a 3rd YouTube post per channel per day (seen live 2026-12-12, undocumented).
+_DAILY_CAP = re.compile(r"allows in a day \((\d+)\)", re.I)
+_SERVICE_NAME = {"youtube": "YouTube", "tiktok": "TikTok", "instagram": "Instagram"}
 _FULL = re.compile(r"limit|maximum|queue is full", re.I)
 _MANUAL = re.compile(r"domain|verif|pull_from_url|unaudited|not allowed to post", re.I)
 # Buffer only auto-publishes to Instagram professional accounts (verified live 2026-12-02).
@@ -70,6 +73,13 @@ _RATELIMIT_ENTRY = re.compile(r'"([^"]+)"\s*((?:;\s*\w+=[^,;]+)*)')
 
 def classify_mutation_error(message: str, service: str) -> BufferError:
     raw = {"message": message}
+    if cap := _DAILY_CAP.search(message):
+        human = (
+            f"Buffer cuma boleh {cap.group(1)} post {_SERVICE_NAME.get(service, service)} per hari "
+            "di channel ini, dan tanggal "
+            "ini sudah penuh. Ubah jadwalnya ke hari lain."
+        )
+        return BufferError(ErrorKind.fatal, human, code="buffer_daily_cap", raw=raw)
     if _FULL.search(message):
         human = "Antrian Buffer untuk akun ini penuh. Sisanya nunggu otomatis."
         return BufferError(

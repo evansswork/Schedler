@@ -24,6 +24,7 @@ import {
   nextTimes,
   nowTimes,
   submitError,
+  youtubeDayWarnings,
   type ComposerValues,
 } from './logic'
 import type { ComposerPreset } from './context'
@@ -36,6 +37,15 @@ import { VideoRow } from './VideoRow'
 const DRAFT_KEY = 'schedler.composer.draft'
 const ACCOUNTS_KEY = 'schedler.composer.accounts'
 const IN_PROGRESS = new Set(['pending', 'downloading', 'processing'])
+// Posts that use up a day of Buffer's YouTube cap (failed and cancelled ones do not).
+const COUNTED = [
+  'waiting_media',
+  'queued_local',
+  'sent_to_buffer',
+  'publishing',
+  'published',
+  'manual_required',
+] as const
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -227,7 +237,28 @@ export function ComposePage({ accounts, preset, onPresetUsed }: Props) {
       ...defaults.youtube,
       playlists: Object.assign({}, ...ytAccounts.map((a) => a.post_options.playlists ?? {})),
     }
-  const warnings = accountWarnings(accounts, accountIds, readyMedia)
+  const ytBuffer = accounts.some(
+    (a) => accountIds.includes(a.id) && a.platform === 'youtube' && a.route === 'buffer',
+  )
+  const today = fromWibInput(`${toWibInput(new Date()).slice(0, 10)}T00:00`)
+  const sameDay = useQuery({
+    queryKey: [...queryKeys.allTargets, 'since', today],
+    queryFn: () =>
+      api<Target[]>(
+        `/targets?${new URLSearchParams([...COUNTED.map((s) => ['status', s]), ['start', today]])}`,
+      ),
+    enabled: ytBuffer && mode !== 'slot', // slot mode: the server already skips full days
+  })
+  const planned =
+    mode === 'exact'
+      ? rows.filter((r) => r.time).map((r) => fromWibInput(r.time))
+      : mode === 'now'
+        ? rows.map(() => new Date().toISOString())
+        : []
+  const warnings = [
+    ...accountWarnings(accounts, accountIds, readyMedia),
+    ...youtubeDayWarnings(accounts, accountIds, sameDay.data ?? [], planned),
+  ]
   const summary =
     rows.length && accountIds.length
       ? `${rows.length} video siap dijadwalkan ke ${accountIds.length} akun`

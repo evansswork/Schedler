@@ -5,6 +5,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## Unreleased
 
 ### Fixed
+- YouTube via Buffer allows only 2 posts per channel per day (undocumented, seen live). A 3rd post no longer sits in "Menunggu slot" retrying silently: it fails with a clear message in Perlu perhatian (plus Telegram), and "Ubah jadwal" on a failed post queues it again. "Slot berikutnya" skips days that already have 2 YouTube posts, and Buat post warns when a chosen time would be the 3rd that day
 - Batches of TikTok links process about twice as fast: the next video downloads while the current one converts, and ffmpeg uses the `superfast` preset (same CRF 18)
 - Buat post: account ids saved in the browser from the old server no longer block scheduling ("Akun yang dipilih nggak ditemukan")
 - TikTok downloads are sharper: best video + separate audio are merged (720p instead of the 540p combined file), re-encode at CRF 18
