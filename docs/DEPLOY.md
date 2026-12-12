@@ -94,7 +94,7 @@ One-time, in https://console.cloud.google.com with the Google account that owns 
 
 1. Create a project (any name, e.g. "Schedler").
 2. APIs & Services → Library → enable **YouTube Data API v3**.
-3. OAuth consent screen (Google Auth Platform): External, app name "Schedler", your email as support and developer contact. Scopes: add `.../auth/youtube`.
+3. OAuth consent screen (Google Auth Platform): External, app name "Schedler", your email as support and developer contact. Branding → privacy policy link: `https://<your domain>/privacy.html` (required to publish). Scopes: add `.../auth/youtube`.
 4. Audience → **Publish app** ("In production"). Without this the login stops working after 7 days. Google will not review it for one user; the consent screen just shows a "Google hasn't verified this app" warning (Advanced → continue).
 5. Credentials → Create credentials → OAuth client ID → **Web application**. Authorized redirect URI: the one shown in Pengaturan → YouTube API, e.g. `https://schedler.example.duckdns.org/api/v1/youtube/callback`.
 6. Copy Client ID and Client Secret into Pengaturan → YouTube API → Simpan.
