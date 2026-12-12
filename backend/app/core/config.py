@@ -55,6 +55,10 @@ class Settings(BaseSettings):
 
     buffer_api_keys: str = ""  # comma-separated, one per legitimately owned Buffer organization
 
+    # Google OAuth client for the YouTube Data API (playlists, tags, thumbnails; ADR-012)
+    google_client_id: str = ""
+    google_client_secret: str = ""
+
     @property
     def buffer_keys(self) -> list[str]:
         return [k.strip() for k in self.buffer_api_keys.split(",") if k.strip()]
@@ -94,6 +98,8 @@ WEB_EDITABLE = (
     "telegram_chat_id",
     "buffer_api_keys",
     "admin_password_hash",
+    "google_client_id",
+    "google_client_secret",
 )
 WEB_PREFIX = "env."
 

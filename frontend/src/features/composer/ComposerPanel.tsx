@@ -12,7 +12,15 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { api, type Account, type Media, type PostBatch, type Target } from '@/lib/api'
+import {
+  api,
+  type Account,
+  type Media,
+  type Platform,
+  type PostBatch,
+  type PostOptions,
+  type Target,
+} from '@/lib/api'
 import { formatWIB, fromWibInput, toWibInput } from '@/lib/format'
 import { queryKeys } from '@/lib/queryKeys'
 
@@ -189,12 +197,19 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
     ...new Set(accounts.filter((a) => accountIds.includes(a.id)).map((a) => a.platform)),
   ]
   // Per platform, the options of the first selected account show until the owner changes them.
-  const defaults = Object.fromEntries(
+  const defaults: Partial<Record<Platform, PostOptions>> = Object.fromEntries(
     accounts
       .filter((a) => accountIds.includes(a.id))
       .reverse()
       .map((a) => [a.platform, a.post_options]),
   )
+  // Playlists are per channel: show every selected channel's default playlists.
+  const ytAccounts = accounts.filter((a) => accountIds.includes(a.id) && a.platform === 'youtube')
+  if (defaults.youtube)
+    defaults.youtube = {
+      ...defaults.youtube,
+      playlists: Object.assign({}, ...ytAccounts.map((a) => a.post_options.playlists ?? {})),
+    }
   const warnings = accountWarnings(accounts, accountIds, readyMedia)
   const summary =
     rows.length && accountIds.length
@@ -243,6 +258,7 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
                     row={rows[i] ?? field}
                     platforms={platforms}
                     defaults={defaults}
+                    ytAccounts={ytAccounts}
                     time={mode === 'exact' ? (rows[i]?.time ?? '') : null}
                     onCaption={(v) => {
                       form.setValue(`rows.${i}.caption`, v)

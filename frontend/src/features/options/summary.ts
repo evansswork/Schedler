@@ -9,6 +9,10 @@ export function optionSummary(platform: Platform, o: PostOptions): string {
     parts.push(o.privacy ? PRIVACY[o.privacy] : 'Publik')
     if (o.madeForKids != null) parts.push(o.madeForKids ? 'Untuk anak' : 'Bukan untuk anak')
     if (o.notifySubscribers === false) parts.push('Tanpa notifikasi')
+    const lists = Object.values(o.playlists ?? {}).flat().length
+    if (lists) parts.push(`${lists} playlist`)
+    if (o.tags?.length) parts.push(`${o.tags.length} tag`)
+    if (o.thumbnailId) parts.push('Thumbnail')
   }
   if (platform === 'ig') {
     if (o.trialReelGraduationStrategy) parts.push('Trial Reel')

@@ -88,6 +88,21 @@ async def set_buffer(body: BufferKeyIn, session: DbSession) -> BufferSaved:
     return BufferSaved(channels=channels, config=config.read(session))
 
 
+class GoogleIn(BaseModel):
+    client_id: str = Field(min_length=10, max_length=200)
+    client_secret: str | None = None  # None keeps the current secret
+
+
+@router.put("/google")
+def set_google(body: GoogleIn, session: DbSession) -> config.ConfigRead:
+    secret = (body.client_secret or "").strip() or get_settings().google_client_secret
+    if not secret:
+        raise DomainError("google_secret_missing", "Tempel Client Secret dari Google Cloud.", 422)
+    config.save(session, "google_client_id", body.client_id.strip())
+    config.save(session, "google_client_secret", secret)
+    return config.read(session)
+
+
 class PasswordIn(BaseModel):
     current: str
     new: str = Field(min_length=8, max_length=200)

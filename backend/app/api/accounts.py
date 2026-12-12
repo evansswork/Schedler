@@ -34,6 +34,7 @@ class AccountRead(SQLModel):
     yt_category_id: str | None
     buffer_channel_id: str | None
     post_options: dict[str, Any]
+    yt_channel_title: str | None  # set when the YouTube Data API is connected
 
     @classmethod
     def of(cls, a: Account) -> AccountRead:

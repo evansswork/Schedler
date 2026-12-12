@@ -44,6 +44,10 @@ class ConfigRead(BaseModel):
     buffer_key_hints: list[str]
     buffer_source: Source
     password_source: Source
+    google_client_id: str
+    google_secret_hint: str | None
+    google_source: Source
+    google_redirect_uri: str
 
 
 def read(session: Session) -> ConfigRead:
@@ -62,6 +66,10 @@ def read(session: Session) -> ConfigRead:
         buffer_key_hints=[hint(k) for k in s.buffer_keys],
         buffer_source=source("buffer_api_keys", s.buffer_api_keys),
         password_source=source("admin_password_hash", s.admin_password_hash),
+        google_client_id=s.google_client_id,
+        google_secret_hint=hint(s.google_client_secret) if s.google_client_secret else None,
+        google_source=source("google_client_secret", s.google_client_secret),
+        google_redirect_uri=f"{s.app_base_url.rstrip('/')}/api/v1/youtube/callback",
     )
 
 

@@ -15,6 +15,7 @@ function target(over: Partial<Target> & { platform?: 'ig' | 'youtube' }): Target
     title: null,
     yt_kind: null,
     options: {},
+    yt_extras: {},
     published_url: null,
     last_error_human: null,
     account: { label: platform === 'ig' ? 'IG #1' : 'YT #1', platform } as Target['account'],
