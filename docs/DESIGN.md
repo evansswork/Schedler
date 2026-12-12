@@ -51,11 +51,12 @@ Each account row shows its avatar (Buffer channel photo, or initials with a plat
 
 ### 3.1 Kalender (home)
 
-- Week view (default) and Month view; "Hari ini" button; prev/next.
+- Week view (default; 3 days on phones) and Month view; "Hari ini" button; prev/next.
+- Week view is one card per day (no hour grid): weekday, big date, a "YT #1 2/2" badge per YouTube-via-Buffer account (amber at Buffer's 2-a-day cap), then the posts of that day in time order. Today glows; past days are dimmed.
 - Each post is a **chip**: platform dot(s), time, first 30 characters of caption, orientation icon. A chip with several targets at the same time shows stacked dots.
 - Drag a chip to reschedule (confirm dialog if it was already sent to Buffer; the change syncs automatically).
-- Week view chips span an hour and show a 9:16 thumbnail, time and two lines of caption.
-- Empty slot cells (from AutoSchedule slots) show a dashed outline with "+" (merged per time across accounts, or only the filtered account). Clicking opens the composer prefilled with those accounts and that time.
+- Week view chips show a 9:16 thumbnail, time + accounts, one caption line and the status (thumbnail and caption hidden on phones).
+- Empty slots (from AutoSchedule) fold into one dashed "+ N slot kosong" per day, below the posts (connected accounts, or only the filtered one). Clicking opens the composer on the earliest of them.
 - Filters: account multi-select, status (Terjadwal / Tayang / Gagal).
 
 ### 3.2 Buat post page (`#/buat`), the most important screen
@@ -83,7 +84,9 @@ Validation: inline, never blocking typing. Blocking errors only on submit (e.g. 
 ### 3.3 Antrian
 
 - Tabs: `Terjadwal`, `Menunggu slot Buffer`, `Sedang diproses`, `Tayang`, `Gagal`, `Draft`, `Manual`.
-- Three numbers on top (Terjadwal, Tayang hari ini, Gagal); each opens its tab.
+- "Berikutnya: <akun> · <jam> WIB, N menit lagi" and four big numbers (terjadwal, menunggu slot, tayang hari ini, gagal); each opens its tab.
+- "Kuota hari ini": one meter per connected account (YouTube via Buffer: posts today / 2; other Buffer accounts: queued in Buffer / 10; IG direct: 24 h / quota).
+- Grid view: 4:5 cards (2–5 columns) with the time large on top, the account as a platform-colored pill and the status; the next post to go out is ringed and labelled "Berikutnya".
 - Posts grouped by WIB day ("Hari ini", "Besok", "Kemarin" or the date). Each row: 9:16 thumbnail (tap to play), time, account, status badge, caption, actions (Ubah jadwal, Batalkan, Coba lagi, Buka post).
 - **Ubah jadwal:** dialog with a WIB date-time field and the account's next 3 free slots as one-tap choices; a post already in Buffer is moved there too.
 - **⋯ menu:** Edit caption (YouTube: "Edit judul & deskripsi"; a post already in Buffer is taken back and re-sent), Duplikat (composer opens with the same video, text and account), Posting sekarang (due in 2 minutes), Batalkan.
@@ -116,7 +119,7 @@ Paste the owner's own TikTok links → each becomes a card with the video, size,
 
 Groups: **Mode posting** (big card: Mode uji ↔ Posting beneran, going live asks first; ADR-010), **Buffer** (paste API key → checked → stored encrypted, shows only the last 4 characters), **Telegram** (bot token + chat ID, checked with getMe, "Kirim tes"), Template caption, Sistem (yt-dlp version + "Update sekarang"), Storage & Buffer usage, Tampilan, **Password dashboard** (current + new) with Keluar.
 
-Akun & slot opens with "Sambungkan akun dalam 3 langkah" (connect channels in Buffer → paste the API key → pick a channel per account) until every account is connected.
+Akun & slot opens with "Sambungkan akun dalam 3 langkah" (connect channels in Buffer → paste the API key → pick a channel per account). Once the key is saved and one account is connected it folds into a "N dari 5 akun siap · Sambungkan … lagi" button. Connected accounts come first as cards (platform color strip, avatar, status, three numbers: hari ini (YouTube: n/2), di Buffer or tayang 24 jam, next slot; slot editor; Lihat antrian; "Pengaturan lanjutan" folds category, YouTube API and default options). Unconnected accounts are compact dashed cards with their connect buttons and "Jadwal & pengaturan".
 
 Edit post (from Antrian text, ⋯ menu or a calendar chip): one dialog with a tab per account of that post; YouTube = judul + deskripsi, Instagram/TikTok = caption; "Pakai … ini untuk semua akun"; only changed accounts are saved.
 

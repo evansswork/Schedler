@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { Check, ExternalLink } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Check, ChevronRight, ExternalLink } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 
 import { BufferKeyForm } from '@/features/settings/ConnectionCards'
 import { useConfig } from '@/features/settings/useConfig'
@@ -52,10 +52,34 @@ export function ConnectGuide({ accounts }: { accounts: Account[] }) {
     retry: false,
   })
   const connected = accounts.filter((a) => a.connected).length
+  // Once something is connected the guide folds into one button; it opens again on click.
+  const [open, setOpen] = useState(false)
   if (!config.data || (hasKey && connected === accounts.length)) return null
+  if (hasKey && connected > 0 && !open)
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="bg-card shadow-card hover:border-primary/50 flex h-11 w-fit items-center gap-3 rounded-2xl border px-4 text-[13px] transition-colors md:col-span-2 xl:col-span-3"
+      >
+        <span aria-hidden className="flex">
+          {accounts.map((a) => (
+            <span
+              key={a.id}
+              className={cn(
+                'ring-card -ml-1 size-2.5 rounded-full ring-2 first:ml-0',
+                a.connected ? 'bg-status-published' : 'bg-border',
+              )}
+            />
+          ))}
+        </span>
+        {connected} dari {accounts.length} akun siap · Sambungkan {accounts.length - connected} lagi
+        <ChevronRight aria-hidden className="text-primary size-4" />
+      </button>
+    )
 
   return (
-    <section className="bg-card shadow-card relative overflow-hidden rounded-3xl border p-5 xl:col-span-2">
+    <section className="bg-card shadow-card relative overflow-hidden rounded-3xl border p-5 md:col-span-2 xl:col-span-3">
       <span aria-hidden className="bg-sunset absolute inset-x-0 top-0 h-1" />
       <div className="mb-4 space-y-1">
         <h2 className="font-display text-xl font-extrabold tracking-tight">

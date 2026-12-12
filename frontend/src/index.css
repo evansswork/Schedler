@@ -221,6 +221,69 @@
 .schedler-calendar .fc .fc-daygrid-event.schedler-chip {
   margin-inline: 4px;
 }
+/* Week view as day columns (Kalender "Minggu"): each day is a card, posts stack by time. */
+.schedler-agenda .fc {
+  --fc-border-color: transparent;
+  --fc-page-bg-color: transparent;
+  --fc-today-bg-color: transparent;
+}
+.schedler-agenda .fc .fc-scrollgrid,
+.schedler-agenda .fc .fc-scrollgrid table {
+  border: 0;
+}
+.schedler-agenda .fc .fc-scrollgrid-sync-table {
+  border-collapse: separate;
+  border-spacing: 8px 0;
+}
+.schedler-agenda .fc .fc-col-header {
+  border-collapse: separate;
+  border-spacing: 8px 0;
+}
+.schedler-agenda .fc .fc-col-header-cell {
+  border-radius: 18px 18px 0 0;
+  background: var(--card);
+  border: 1px solid var(--border) !important;
+  border-bottom: 0 !important;
+  text-align: left;
+}
+.schedler-agenda .fc .fc-daygrid-day {
+  border-radius: 0 0 18px 18px;
+  background: var(--card);
+  border: 1px solid var(--border) !important;
+  border-top: 0 !important;
+}
+.schedler-agenda .fc .fc-daygrid-day-frame {
+  min-height: 22rem;
+  padding: 0 2px 8px;
+}
+.schedler-agenda .fc .fc-daygrid-day-top {
+  display: none;
+}
+.schedler-agenda .fc .fc-col-header-cell.fc-day-today,
+.schedler-agenda .fc .fc-daygrid-day.fc-day-today {
+  border-color: var(--primary) !important;
+  background: color-mix(in oklch, var(--primary) 7%, var(--card));
+}
+.schedler-agenda .fc .fc-daygrid-day.fc-day-today {
+  box-shadow: var(--glow-strong);
+}
+.schedler-agenda .fc .fc-day-past {
+  opacity: 0.55;
+}
+.schedler-agenda .fc .fc-daygrid-event {
+  margin: 0 4px 6px !important;
+  white-space: normal;
+}
+.schedler-agenda .fc .schedler-chip {
+  border-left-width: 1px;
+  border-radius: 12px;
+  background: var(--muted);
+  box-shadow: none;
+}
+.schedler-agenda .fc .schedler-slot {
+  border-radius: 10px;
+  border-width: 1.5px;
+}
 .tone-queued_local,
 .tone-sent_to_buffer {
   --chip-tone: var(--status-scheduled);

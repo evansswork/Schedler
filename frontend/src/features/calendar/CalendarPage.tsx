@@ -21,7 +21,10 @@ import { PreviewDialog } from '@/features/targets/PreviewDialog'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 
 import { ChipContent, type SlotGroup } from './ChipContent'
-import { slotGroups, toChips, wallToUtcIso, type Chip } from './logic'
+import { YT_BUFFER_PER_DAY } from '@/features/composer/logic'
+import { cn } from '@/lib/utils'
+
+import { slotDays, slotGroups, toChips, wallToUtcIso, youtubeDays, type Chip } from './logic'
 import { MoveConfirm } from './MoveConfirm'
 
 type View = 'week' | 'month'
@@ -69,7 +72,8 @@ export function CalendarPage({ accounts, accountId, onAccount, onFillSlot }: Pag
   })
 
   const cal = () => calendar.current?.getApi()
-  const viewName = view === 'month' ? 'dayGridMonth' : phone ? 'timeGridThreeDay' : 'timeGridWeek'
+  const viewName = view === 'month' ? 'dayGridMonth' : phone ? 'dayGridThreeDay' : 'dayGridWeek'
+  const agenda = view === 'week'
 
   function onDatesSet(arg: DatesSetArg) {
     setRange({ start: wallToUtcIso(arg.start), end: wallToUtcIso(arg.end), title: arg.view.title })
@@ -83,15 +87,15 @@ export function CalendarPage({ accounts, accountId, onAccount, onFillSlot }: Pag
     else move.mutate(drop)
   }
 
-  const chips = toChips(
-    (targets.data ?? []).filter((t) => !accountId || t.account.id === accountId),
-  )
+  const shown = (targets.data ?? []).filter((t) => !accountId || t.account.id === accountId)
+  const chips = toChips(shown)
+  const ytDays = youtubeDays(shown)
   // "+" in empty slots of the week (connected accounts, or only the filtered one).
   const slotAccounts = accountId
     ? [accountId]
     : accounts.filter((a) => a.connected).map((a) => a.id)
   const free = useFreeSlots(slotAccounts, range.end, view === 'week')
-  const slots = view === 'week' ? slotGroups(free.data ?? {}) : []
+  const slots = agenda ? slotDays(slotGroups(free.data ?? {})) : []
 
   function onEventClick(arg: EventClickArg) {
     const slot = arg.event.extendedProps.slot as SlotGroup | undefined
@@ -158,7 +162,12 @@ export function CalendarPage({ accounts, accountId, onAccount, onFillSlot }: Pag
 
       <div
         aria-busy={targets.isFetching}
-        className="schedler-calendar bg-card shadow-card h-[calc(100svh-13rem)] min-h-[480px] overflow-hidden rounded-3xl border lg:h-[calc(100svh-11rem)]"
+        className={cn(
+          'schedler-calendar',
+          agenda
+            ? 'schedler-agenda'
+            : 'bg-card shadow-card h-[calc(100svh-13rem)] min-h-[480px] overflow-hidden rounded-3xl border lg:h-[calc(100svh-11rem)]',
+        )}
       >
         <FullCalendar
           key={viewName} // switching views by key keeps the date range logic in one place
@@ -169,10 +178,10 @@ export function CalendarPage({ accounts, accountId, onAccount, onFillSlot }: Pag
           now={() => toWibInput(new Date())}
           initialView={viewName}
           initialDate={range.start ? toWibInput(new Date(range.start)) : undefined}
-          views={{ timeGridThreeDay: { type: 'timeGrid', duration: { days: 3 } } }}
+          views={{ dayGridThreeDay: { type: 'dayGrid', duration: { days: 3 } } }}
           headerToolbar={false}
           firstDay={1}
-          height="100%"
+          height={agenda ? 'auto' : '100%'}
           allDaySlot={false}
           slotDuration="00:30:00"
           slotLabelInterval="01:00"
@@ -181,7 +190,48 @@ export function CalendarPage({ accounts, accountId, onAccount, onFillSlot }: Pag
           displayEventEnd={false}
           scrollTime="18:00:00"
           nowIndicator
-          dayMaxEvents={4}
+          dayMaxEvents={agenda ? false : 4}
+          eventOrder="isSlot,start"
+          dayHeaderContent={
+            agenda
+              ? (arg) => {
+                  const yt = ytDays.get(arg.date.toISOString().slice(0, 10)) ?? []
+                  return (
+                    <div className="flex flex-col items-start gap-1 px-1 py-2 text-left">
+                      <span className="text-muted-foreground text-[12px] font-medium">
+                        {arg.isToday
+                          ? `${arg.date.toLocaleDateString('id-ID', { weekday: 'short', timeZone: 'UTC' })} · hari ini`
+                          : arg.date.toLocaleDateString('id-ID', {
+                              weekday: 'short',
+                              timeZone: 'UTC',
+                            })}
+                      </span>
+                      <span
+                        className={cn(
+                          'font-display text-[26px] leading-none font-extrabold',
+                          arg.isToday && 'text-sunset',
+                        )}
+                      >
+                        {arg.date.getUTCDate()}
+                      </span>
+                      {yt.map(({ label, n }) => (
+                        <span
+                          key={label}
+                          className={cn(
+                            'rounded-full px-2 py-0.5 text-[11px] font-semibold',
+                            n >= YT_BUFFER_PER_DAY
+                              ? 'bg-status-waiting/15 text-status-waiting'
+                              : 'bg-muted text-muted-foreground',
+                          )}
+                        >
+                          {label} {n}/{YT_BUFFER_PER_DAY}
+                        </span>
+                      ))}
+                    </div>
+                  )
+                }
+              : undefined
+          }
           eventDurationEditable={false}
           events={[
             ...chips.map((chip) => ({
@@ -190,17 +240,17 @@ export function CalendarPage({ accounts, accountId, onAccount, onFillSlot }: Pag
               end: plusHour(chip.start),
               startEditable: chip.movable,
               classNames: ['schedler-chip', `tone-${chip.status}`],
-              extendedProps: { chip },
+              extendedProps: { chip, isSlot: 0 },
             })),
-            ...slots.map((slot) => {
-              const start = toWibInput(new Date(slot.at))
+            ...slots.map(({ first, count }) => {
+              const start = toWibInput(new Date(first.at))
               return {
-                id: `slot-${slot.at}`,
+                id: `slot-${first.at}`,
                 start,
                 end: plusHour(start),
                 startEditable: false,
                 classNames: ['schedler-slot'],
-                extendedProps: { slot },
+                extendedProps: { slot: first, count, isSlot: 1 },
               }
             }),
           ]}

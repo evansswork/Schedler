@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { CalendarCheck2, CircleAlert, Rocket, type LucideIcon } from 'lucide-react'
 
 import { Skeleton } from '@/components/ui/skeleton'
-import { formatWIB } from '@/lib/format'
+import { timeWIB } from '@/lib/format'
 import { queryKeys } from '@/lib/queryKeys'
+import { useNow } from '@/lib/useNow'
 import { cn } from '@/lib/utils'
 
 import { isTodayWIB } from './logic'
@@ -15,103 +15,108 @@ function useTab(tab: Tab) {
 }
 
 type StatProps = {
-  icon: LucideIcon
-  tone: string
   label: string
-  short?: string
   value: number | undefined
-  note: string
+  tone: string
   active: boolean
   onClick: () => void
 }
 
-function Stat({ icon: Icon, tone, label, short, value, note, active, onClick }: StatProps) {
+function Stat({ label, value, tone, active, onClick }: StatProps) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'bg-card shadow-card hover:border-input flex min-w-0 flex-col gap-2 rounded-2xl border p-3 text-left transition-all hover:-translate-y-0.5 sm:p-4',
-        active && 'border-primary/50 hover:border-primary/50 ring-primary/15 ring-3',
+        'hover:bg-accent/60 flex min-w-0 flex-col items-start rounded-2xl px-3 py-2 text-left transition-colors',
+        active && 'bg-accent',
       )}
     >
-      <span className="text-muted-foreground flex items-center gap-2 text-[13px]">
-        <span className={cn('flex size-6 items-center justify-center rounded-md', tone)}>
-          <Icon aria-hidden className="size-3.5" />
-        </span>
-        <span className="truncate">
-          {short ? (
-            <>
-              <span className="sm:hidden">{short}</span>
-              <span className="hidden sm:inline">{label}</span>
-            </>
-          ) : (
-            label
-          )}
-        </span>
-      </span>
       {value === undefined ? (
-        <Skeleton className="h-7 w-10" />
+        <Skeleton className="my-1 h-9 w-10" />
       ) : (
-        <span className="text-2xl leading-7 font-semibold tracking-tight tabular-nums">
+        <span
+          className={cn(
+            'font-display text-4xl leading-none font-extrabold tracking-tight tabular-nums sm:text-[44px]',
+            tone,
+          )}
+        >
           {value}
         </span>
       )}
-      <span className="text-muted-foreground hidden truncate text-[12px] sm:block">{note}</span>
+      <span className="text-muted-foreground mt-1.5 truncate text-[12px]">{label}</span>
     </button>
   )
 }
 
-/** Three numbers above Antrian; each one opens its tab. */
+function countdown(iso: string, now: Date): string {
+  const min = Math.round((Date.parse(iso) - now.getTime()) / 60_000)
+  if (min <= 0) return 'sebentar lagi'
+  if (min < 60) return `${min} menit lagi`
+  if (min < 24 * 60) return `${Math.floor(min / 60)} jam ${min % 60} menit lagi`
+  return `${Math.floor(min / (24 * 60))} hari lagi`
+}
+
+/** The four numbers above Antrian; each one opens its tab. */
 type Props = { tab: Tab; onPick: (tab: Tab) => void; accountId: string | null }
 
 export function QueueStats({ tab, onPick, accountId }: Props) {
+  const now = useNow()
   const mine = <T extends { account: { id: string } }>(list?: T[]) =>
     accountId ? list?.filter((t) => t.account.id === accountId) : list
   const scheduled = mine(useTab('scheduled').data)
   const published = mine(useTab('published').data)
   const failed = mine(useTab('failed').data)
-  const waiting = scheduled?.filter(heldForBuffer).length ?? 0
-  const next = scheduled?.[0]
+  const waiting = scheduled?.filter(heldForBuffer).length
+  const next = scheduled?.find((t) => !heldForBuffer(t))
   const today = published?.filter((t) => isTodayWIB(t.scheduled_at)).length
 
   return (
-    <div className="grid grid-cols-3 gap-2 sm:gap-3">
-      <Stat
-        icon={CalendarCheck2}
-        tone="bg-status-scheduled/10 text-status-scheduled"
-        label="Terjadwal"
-        value={scheduled?.length}
-        note={
-          waiting
-            ? `${waiting} menunggu slot Buffer`
-            : next
-              ? `Berikutnya ${formatWIB(next.scheduled_at)}`
-              : 'Belum ada jadwal'
-        }
-        active={tab === 'scheduled' || tab === 'waiting'}
-        onClick={() => onPick('scheduled')}
-      />
-      <Stat
-        icon={Rocket}
-        tone="bg-status-published/10 text-status-published"
-        label="Tayang hari ini"
-        short="Tayang"
-        value={today}
-        note={`${published?.length ?? 0} tayang sejauh ini`}
-        active={tab === 'published'}
-        onClick={() => onPick('published')}
-      />
-      <Stat
-        icon={CircleAlert}
-        tone="bg-status-failed/10 text-status-failed"
-        label="Gagal"
-        value={failed?.length}
-        note={failed?.length ? 'Coba lagi dari tab Gagal' : 'Semua aman'}
-        active={tab === 'failed'}
-        onClick={() => onPick('failed')}
-      />
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <p className="text-muted-foreground text-[14px]">
+        {next ? (
+          <>
+            Berikutnya:{' '}
+            <span className="text-foreground font-semibold">
+              {next.account.label} · {timeWIB(next.scheduled_at)} WIB
+            </span>
+            , {countdown(next.scheduled_at, now)}
+          </>
+        ) : (
+          'Belum ada post terjadwal.'
+        )}
+      </p>
+      <div className="-mx-3 grid grid-cols-4 sm:mx-0 sm:flex sm:gap-2">
+        <Stat
+          label="terjadwal"
+          value={scheduled && waiting !== undefined ? scheduled.length - waiting : undefined}
+          tone="text-sunset"
+          active={tab === 'scheduled'}
+          onClick={() => onPick('scheduled')}
+        />
+        <Stat
+          label="menunggu slot"
+          value={waiting}
+          tone={waiting ? 'text-status-waiting' : ''}
+          active={tab === 'waiting'}
+          onClick={() => onPick('waiting')}
+        />
+        <Stat
+          label="tayang hari ini"
+          value={today}
+          tone={today ? 'text-status-published' : ''}
+          active={tab === 'published'}
+          onClick={() => onPick('published')}
+        />
+        <Stat
+          label="gagal"
+          value={failed?.length}
+          tone={failed?.length ? 'text-status-failed' : ''}
+          active={tab === 'failed'}
+          onClick={() => onPick('failed')}
+        />
+      </div>
     </div>
   )
 }

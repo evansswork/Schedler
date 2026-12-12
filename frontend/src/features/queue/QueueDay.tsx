@@ -12,6 +12,7 @@ export type QueueView = 'list' | 'grid'
 type Props = {
   day: DayGroup<QueueItem<Target>>
   view: QueueView
+  nextId?: string
   accountId: string | null
   onFillSlot: (preset: ComposerPreset) => void
   picked: ReadonlySet<string>
@@ -19,7 +20,7 @@ type Props = {
 }
 
 /** One day of Antrian, as rows (List) or vertical cards (Grid). */
-export function QueueDay({ day, view, accountId, onFillSlot, picked, onPick }: Props) {
+export function QueueDay({ day, view, nextId, accountId, onFillSlot, picked, onPick }: Props) {
   const fill = (at: string) => () => accountId && onFillSlot({ accountIds: [accountId], at })
   return (
     <section aria-labelledby={`day-${day.key}`} className="space-y-2.5">
@@ -33,7 +34,7 @@ export function QueueDay({ day, view, accountId, onFillSlot, picked, onPick }: P
         </span>
       </h2>
       {view === 'grid' ? (
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {day.items.map((item) =>
             item.kind === 'slot' ? (
               <SlotTile
@@ -42,7 +43,7 @@ export function QueueDay({ day, view, accountId, onFillSlot, picked, onPick }: P
                 onFill={fill(item.scheduled_at)}
               />
             ) : (
-              <TargetTile key={item.target.id} t={item.target} />
+              <TargetTile key={item.target.id} t={item.target} next={item.target.id === nextId} />
             ),
           )}
         </ul>

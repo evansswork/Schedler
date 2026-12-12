@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## Unreleased
 
+### Changed
+- Antrian, Kalender and Akun & slot restyled after the approved mockup: big numbers and a "Kuota hari ini" strip in Antrian with larger cards and the next post highlighted; Kalender's week is one card per day (3 days on phones) with a YouTube "2/2" badge per day and empty slots folded into one "+ N slot kosong"; account cards are compact with three numbers, advanced settings fold away, and the connect guide folds into one button once accounts are connected
+
 ### Fixed
 - The same TikTok video pasted in another link form (short `vt.tiktok.com` link, `m.tiktok.com`, or different `?…` tracking params) reuses the existing video instead of downloading it again
 - Buat post: the YouTube daily-cap warning sits next to the schedule button, which then reads "Tetap jadwalkan"; the trash button no longer covers the caption on phones
