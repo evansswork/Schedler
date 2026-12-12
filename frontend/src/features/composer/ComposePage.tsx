@@ -5,14 +5,6 @@ import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
-import {
   api,
   type Account,
   type Media,
@@ -22,6 +14,7 @@ import {
   type Target,
 } from '@/lib/api'
 import { formatWIB, fromWibInput, toWibInput } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { queryKeys } from '@/lib/queryKeys'
 
 import { AccountPicker } from './AccountPicker'
@@ -35,7 +28,9 @@ import {
 } from './logic'
 import type { ComposerPreset } from './context'
 import { SchedulePicker } from './SchedulePicker'
+import { QueueColumn } from './QueueColumn'
 import { SourceInput } from './SourceInput'
+import { VideoLibrary } from './VideoLibrary'
 import { VideoRow } from './VideoRow'
 
 const DRAFT_KEY = 'schedler.composer.draft'
@@ -61,13 +56,14 @@ function savedValues(): ComposerValues {
 }
 
 type Props = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
   accounts: Account[]
   preset: ComposerPreset | null
+  onPresetUsed: () => void
 }
+type Column = 'video' | 'post' | 'antrian'
 
-export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
+/** Buat post: video library | the post being made | what is already queued (DESIGN §5). */
+export function ComposePage({ accounts, preset, onPresetUsed }: Props) {
   const queryClient = useQueryClient()
   const form = useForm<ComposerValues>({
     defaultValues: savedValues(),
@@ -77,6 +73,7 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
   const accountIds = useWatch({ control: form.control, name: 'accountIds' })
   const mode = useWatch({ control: form.control, name: 'mode' })
   const [submitMessage, setSubmitMessage] = useState<string | null>(null)
+  const [column, setColumn] = useState<Column>('post') // phones show one column at a time
 
   const mediaIds = rows.map((r) => r.mediaId)
   const mediaQuery = useQuery({
@@ -104,11 +101,14 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
     if (known.length !== accountIds.length) form.setValue('accountIds', known)
   }, [accounts, accountIds, form])
 
-  const presetTime = preset?.at ? toWibInput(new Date(preset.at)) : null
+  // The preset is handed over once; keep it here for the hint and the "Isi slot" time.
+  const [active, setActive] = useState<ComposerPreset | null>(null)
+  const presetTime = active?.at ? toWibInput(new Date(active.at)) : null
   const handled = useRef<ComposerPreset | null>(null) // StrictMode runs effects twice
   useEffect(() => {
-    if (!open || !preset || handled.current === preset) return
+    if (!preset || handled.current === preset) return
     handled.current = preset
+    setActive(preset)
     if (preset.accountIds) form.setValue('accountIds', preset.accountIds)
     const at = preset.at ? toWibInput(new Date(preset.at)) : null
     if (at) form.setValue('mode', 'exact')
@@ -134,7 +134,8 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
         overrides: preset.title ? { youtube: { title: preset.title } } : undefined,
       })
     } else if (at && current.length) form.setValue('rows.0.time', at)
-  }, [open, preset, form, append])
+    onPresetUsed()
+  }, [preset, form, append, onPresetUsed])
 
   // Prefill each caption from TikTok once it is known, unless the owner already typed one.
   useEffect(() => {
@@ -163,6 +164,13 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
       })),
     )
     setSubmitMessage(null)
+    void queryClient.invalidateQueries({ queryKey: queryKeys.mediaLibrary })
+  }
+
+  function toggleMedia(m: Media) {
+    const i = mediaIds.indexOf(m.id)
+    if (i >= 0) remove(i)
+    else addMedia([m])
   }
 
   const schedule = useMutation({
@@ -174,9 +182,10 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
           : `Beres! ${rows.length} video terjadwal.`,
       )
       form.reset(emptyValues())
+      setActive(null)
       localStorage.removeItem(DRAFT_KEY)
       void queryClient.invalidateQueries({ queryKey: queryKeys.allTargets })
-      onOpenChange(false)
+      void queryClient.invalidateQueries({ queryKey: queryKeys.mediaLibrary })
     },
     onError: (err) => setSubmitMessage(err.message),
   })
@@ -224,98 +233,146 @@ export function ComposerPanel({ open, onOpenChange, accounts, preset }: Props) {
       ? `${rows.length} video siap dijadwalkan ke ${accountIds.length} akun`
       : 'Tambahkan video dan pilih akun tujuan.'
 
+  const columns: [Column, string][] = [
+    ['video', 'Video'],
+    ['post', `Post${rows.length ? ` (${rows.length})` : ''}`],
+    ['antrian', 'Antrian'],
+  ]
+  const hiddenOnPhone = (c: Column) => cn(column !== c && 'hidden', 'lg:block')
+
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        className="gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-[480px]"
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-            e.preventDefault()
-            submit()
-          }
-        }}
-      >
-        <SheetHeader className="relative border-b px-4 py-4">
-          <span aria-hidden className="bg-sunset absolute inset-x-0 top-0 h-1" />
-          <SheetTitle className="font-display text-xl font-bold tracking-tight">
-            Buat post
-          </SheetTitle>
-          <SheetDescription className="text-[13px]">
-            {preset?.media
-              ? 'Duplikat post: ubah caption, akun atau jadwalnya, lalu Jadwalkan.'
-              : preset?.at
-                ? `Isi slot ${formatWIB(preset.at)}. Tempel link TikTok atau upload MP4.`
-                : 'Tempel link TikTok atau upload MP4, pilih akun dan waktunya.'}
-          </SheetDescription>
-        </SheetHeader>
+    <div className="space-y-4">
+      <div role="tablist" aria-label="Kolom" className="bg-muted flex rounded-xl p-1 lg:hidden">
+        {columns.map(([c, label]) => (
+          <button
+            key={c}
+            type="button"
+            role="tab"
+            aria-selected={column === c}
+            onClick={() => setColumn(c)}
+            className={cn(
+              'h-9 flex-1 rounded-lg text-[13px] font-medium transition-colors',
+              column === c ? 'bg-background shadow-sm' : 'text-muted-foreground',
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-        <div className="flex-1 space-y-6 overflow-y-auto p-4">
-          <SourceInput onAdded={addMedia} startWith={preset?.upload ? 'upload' : 'link'} />
-
-          {fields.length > 0 && (
-            <section aria-labelledby="videos-title" className="space-y-3">
-              <h3 id="videos-title" className="text-muted-foreground text-[13px] font-medium">
-                Video <span className="text-muted-foreground tabular-nums">({fields.length})</span>
-              </h3>
-              <ul className="space-y-3">
-                {fields.map((field, i) => (
-                  <VideoRow
-                    key={field.id}
-                    index={i}
-                    media={media.get(field.mediaId)}
-                    row={rows[i] ?? field}
-                    platforms={platforms}
-                    defaults={defaults}
-                    ytAccounts={ytAccounts}
-                    time={mode === 'exact' ? (rows[i]?.time ?? '') : null}
-                    onCaption={(v) => {
-                      form.setValue(`rows.${i}.caption`, v)
-                      form.setValue(`rows.${i}.captionTouched`, true)
-                    }}
-                    onOverride={(platform, patch) =>
-                      form.setValue(`rows.${i}.overrides`, {
-                        ...rows[i]?.overrides,
-                        [platform]: { ...rows[i]?.overrides?.[platform], ...patch },
-                      })
-                    }
-                    onTime={(v) => form.setValue(`rows.${i}.time`, v)}
-                    onRemove={() => remove(i)}
-                  />
-                ))}
-              </ul>
-            </section>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] min-[87.5rem]:grid-cols-[minmax(0,340px)_minmax(0,1fr)_minmax(0,320px)]">
+        <div
+          className={cn(
+            hiddenOnPhone('video'),
+            'lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto lg:pr-1',
           )}
-
-          <AccountPicker
-            accounts={accounts}
-            selected={accountIds}
-            onChange={(ids) => form.setValue('accountIds', ids)}
-            warnings={warnings}
-          />
-
-          <SchedulePicker
-            mode={mode}
-            onMode={(m) => form.setValue('mode', m)}
-            accounts={accounts}
-            accountIds={accountIds}
-            count={rows.length}
-          />
+        >
+          <VideoLibrary selected={mediaIds} onToggle={toggleMedia} />
         </div>
 
-        <SheetFooter className="border-t px-4 py-3">
-          {submitMessage && (
-            <p role="alert" className="text-destructive text-[13px]">
-              {submitMessage}
+        <section
+          aria-label="Post baru"
+          className={cn(hiddenOnPhone('post'), 'bg-card shadow-card relative rounded-2xl border')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault()
+              submit()
+            }
+          }}
+        >
+          <span aria-hidden className="bg-sunset absolute inset-x-0 top-0 h-1 rounded-t-2xl" />
+          <div className="space-y-6 p-4 sm:p-5">
+            <p className="text-muted-foreground text-[13px]">
+              {active?.media
+                ? 'Duplikat post: ubah caption, akun atau jadwalnya, lalu Jadwalkan.'
+                : active?.at
+                  ? `Isi slot ${formatWIB(active.at)}: pilih video di kiri.`
+                  : 'Pilih video di kiri, atau tempel link TikTok / upload MP4 baru.'}
             </p>
-          )}
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-muted-foreground text-[13px]">{summary}</p>
-            <Button size="lg" onClick={submit} disabled={schedule.isPending}>
-              {schedule.isPending ? 'Mengirim…' : mode === 'now' ? 'Posting sekarang' : 'Jadwalkan'}
-            </Button>
+            <SourceInput
+              key={active?.upload ? 'upload' : 'link'}
+              onAdded={addMedia}
+              startWith={active?.upload ? 'upload' : 'link'}
+            />
+
+            {fields.length > 0 && (
+              <section aria-labelledby="videos-title" className="space-y-3">
+                <h3 id="videos-title" className="text-muted-foreground text-[13px] font-medium">
+                  Video <span className="tabular-nums">({fields.length})</span>
+                </h3>
+                <ul className="space-y-3">
+                  {fields.map((field, i) => (
+                    <VideoRow
+                      key={field.id}
+                      index={i}
+                      media={media.get(field.mediaId)}
+                      row={rows[i] ?? field}
+                      platforms={platforms}
+                      defaults={defaults}
+                      ytAccounts={ytAccounts}
+                      time={mode === 'exact' ? (rows[i]?.time ?? '') : null}
+                      onCaption={(v) => {
+                        form.setValue(`rows.${i}.caption`, v)
+                        form.setValue(`rows.${i}.captionTouched`, true)
+                      }}
+                      onOverride={(platform, patch) =>
+                        form.setValue(`rows.${i}.overrides`, {
+                          ...rows[i]?.overrides,
+                          [platform]: { ...rows[i]?.overrides?.[platform], ...patch },
+                        })
+                      }
+                      onTime={(v) => form.setValue(`rows.${i}.time`, v)}
+                      onRemove={() => remove(i)}
+                    />
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <AccountPicker
+              accounts={accounts}
+              selected={accountIds}
+              onChange={(ids) => form.setValue('accountIds', ids)}
+              warnings={warnings}
+            />
+
+            <SchedulePicker
+              mode={mode}
+              onMode={(m) => form.setValue('mode', m)}
+              accounts={accounts}
+              accountIds={accountIds}
+              count={rows.length}
+            />
           </div>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+
+          <div className="bg-card/95 sticky bottom-16 space-y-2 rounded-b-2xl border-t px-4 py-3 backdrop-blur sm:px-5 lg:bottom-0">
+            {submitMessage && (
+              <p role="alert" className="text-destructive text-[13px]">
+                {submitMessage}
+              </p>
+            )}
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-muted-foreground text-[13px]">{summary}</p>
+              <Button size="lg" onClick={submit} disabled={schedule.isPending}>
+                {schedule.isPending
+                  ? 'Mengirim…'
+                  : mode === 'now'
+                    ? 'Posting sekarang'
+                    : 'Jadwalkan'}
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        <div
+          className={cn(
+            hiddenOnPhone('antrian'),
+            'lg:col-span-2 min-[87.5rem]:sticky min-[87.5rem]:top-20 min-[87.5rem]:col-span-1 min-[87.5rem]:max-h-[calc(100svh-6rem)] min-[87.5rem]:overflow-y-auto',
+          )}
+        >
+          <QueueColumn accounts={accounts} accountIds={accountIds} />
+        </div>
+      </div>
+    </div>
   )
 }

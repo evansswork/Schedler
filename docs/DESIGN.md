@@ -12,8 +12,8 @@ Reference: Publer's UX patterns (calendar-first, side composer, per-network cust
 
 ## 2. Layout
 
-- **Desktop (≥ 1024 px):** left sidebar (240 px) + main area + right composer panel (480 px, slides over the main area).
-- **Tablet/phone:** bottom tab bar (Beranda, Antrian, +Buat, Unduh, Kalender, Perhatian); Akun and Aktivitas are linked from Pengaturan. The composer opens as a full-screen sheet.
+- **Desktop (≥ 1024 px):** left sidebar (240 px) + main area. Buat post is its own page (`#/buat`, §3.2).
+- **Tablet/phone:** bottom tab bar (Beranda, Antrian, +Buat, Unduh, Kalender, Perhatian); Akun and Aktivitas are linked from Pengaturan. Buat post shows one column at a time (tabs Video / Post / Antrian).
 - **Sidebar** is dark in both themes. **Home** is Beranda (§3.0).
 - **Paste anywhere:** Ctrl/⌘+V with TikTok links outside a text field starts the download and opens the composer with those videos.
 - **Top bar:** page title, view toggles, global "+ Buat post" button (keyboard `N`), health pill (green / amber / red) that opens the health popover.
@@ -58,7 +58,14 @@ Each account row shows its avatar (Buffer channel photo, or initials with a plat
 - Empty slot cells (from AutoSchedule slots) show a dashed outline with "+" (merged per time across accounts, or only the filtered account). Clicking opens the composer prefilled with those accounts and that time.
 - Filters: account multi-select, status (Terjadwal / Tayang / Gagal).
 
-### 3.2 Composer (side panel), the most important screen
+### 3.2 Buat post page (`#/buat`), the most important screen
+
+Three columns from 1400 px (library | post | queue), two from 1024 px (queue drops below), tabs on phones. Every "Buat post", N, "Isi slot", "Duplikat" and paste-anywhere goes here with its preset.
+
+- **Video library (left):** every video still on the server (`GET /media/library`: TikTok downloads and MP4 uploads, newest first), tap to add or remove. "Dipost N×" marks videos already used; filter "Belum dipost". Files are deleted 24 h after all their posts are done, so they leave the library then.
+- **Queue (right):** per selected account (all if none) the number scheduled and the next empty slot, then the upcoming posts with status.
+- **Post (middle):** the sections below; the Jadwalkan bar sticks to the bottom.
+
 
 Sections, top to bottom:
 
@@ -130,7 +137,7 @@ Edit post (from Antrian text, ⋯ menu or a calendar chip): one dialog with a ta
 
 ## 5. Components (shadcn/ui based)
 
-Button, Input, Textarea, Tabs, Segmented (ToggleGroup), Checkbox chips, Badge (status), Card, Sheet (composer on mobile), Dialog (confirm), Tooltip, Toast (sonner), Progress, Calendar (FullCalendar wrapped with our tokens), DataTable (TanStack Table), Skeleton loaders.
+Button, Input, Textarea, Tabs, Segmented (ToggleGroup), Checkbox chips, Badge (status), Card, Sheet, Dialog (confirm), Tooltip, Toast (sonner), Progress, Calendar (FullCalendar wrapped with our tokens), DataTable (TanStack Table), Skeleton loaders.
 
 ## 6. UI copy (Indonesian, casual-polite)
 

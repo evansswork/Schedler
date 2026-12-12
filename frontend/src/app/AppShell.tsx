@@ -13,7 +13,7 @@ import { DownloadPage } from '@/features/download/DownloadPage'
 import { HomePage } from '@/features/home/HomePage'
 import { useAttention } from '@/features/attention/useAttention'
 import { CalendarPage } from '@/features/calendar/CalendarPage'
-import { ComposerPanel } from '@/features/composer/ComposerPanel'
+import { ComposePage } from '@/features/composer/ComposePage'
 import { ComposerContext, type ComposerPreset } from '@/features/composer/context'
 import { GlobalPaste } from '@/features/composer/GlobalPaste'
 import { HealthPill } from '@/features/health/HealthPill'
@@ -30,7 +30,6 @@ import { useShortcuts } from './shortcuts'
 export function AppShell({ me }: { me: Me }) {
   const queryClient = useQueryClient()
   const page = usePage()
-  const [composerOpen, setComposerOpen] = useState(false)
   const [preset, setPreset] = useState<ComposerPreset | null>(null)
   // Clicking an account (sidebar or chips) shows only its posts and empty slots.
   const [accountId, setAccountId] = useState<string | null>(null)
@@ -40,14 +39,15 @@ export function AppShell({ me }: { me: Me }) {
     mutationFn: () => api<undefined>('/auth/logout', { method: 'POST' }),
     onSuccess: () => queryClient.clear(),
   })
+  // Every "Buat post", "Isi slot" and "Duplikat" goes to the Buat post page.
   const openComposer = useCallback(() => {
-    setPreset(null)
-    setComposerOpen(true)
+    window.location.hash = pageHref('buat')
   }, [])
   const fillSlot = useCallback((p?: ComposerPreset) => {
     setPreset(p ?? null)
-    setComposerOpen(true)
+    window.location.hash = pageHref('buat')
   }, [])
+  const presetUsed = useCallback(() => setPreset(null), [])
   const filter = {
     accounts: accounts.data ?? [],
     accountId,
@@ -59,7 +59,7 @@ export function AppShell({ me }: { me: Me }) {
 
   useShortcuts(openComposer)
 
-  const pages = Object.keys(PAGES) as Page[]
+  const pages = (Object.keys(PAGES) as Page[]).filter((p) => p !== 'buat') // the button above
 
   return (
     <ComposerContext.Provider value={fillSlot}>
@@ -83,12 +83,17 @@ export function AppShell({ me }: { me: Me }) {
             </div>
             <div className="px-3">
               <Button
+                asChild
                 size="lg"
-                className="h-10 w-full justify-start rounded-xl"
-                onClick={openComposer}
+                className={cn(
+                  'h-10 w-full justify-start rounded-xl',
+                  page === 'buat' && 'ring-2 ring-white/40',
+                )}
               >
-                <Plus aria-hidden /> Buat post
-                <kbd className="ml-auto text-[11px] opacity-70">N</kbd>
+                <a href={pageHref('buat')} aria-current={page === 'buat' ? 'page' : undefined}>
+                  <Plus aria-hidden /> Buat post
+                  <kbd className="ml-auto text-[11px] opacity-70">N</kbd>
+                </a>
               </Button>
             </div>
             <nav aria-label="Menu utama" className="mt-3 space-y-0.5 px-3">
@@ -182,6 +187,13 @@ export function AppShell({ me }: { me: Me }) {
             </header>
             <main className="p-4 lg:p-6">
               {page === 'beranda' && <HomePage />}
+              {page === 'buat' && (
+                <ComposePage
+                  accounts={accounts.data ?? []}
+                  preset={preset}
+                  onPresetUsed={presetUsed}
+                />
+              )}
               {page === 'kalender' && <CalendarPage {...filter} />}
               {page === 'antrian' && <QueuePage onCreate={openComposer} {...filter} />}
               {page === 'unduh' && <DownloadPage />}
@@ -201,13 +213,6 @@ export function AppShell({ me }: { me: Me }) {
         </div>
 
         <TabBar page={page} attention={attention.count} onCreate={openComposer} />
-
-        <ComposerPanel
-          preset={preset}
-          open={composerOpen}
-          onOpenChange={setComposerOpen}
-          accounts={accounts.data ?? []}
-        />
       </div>
     </ComposerContext.Provider>
   )

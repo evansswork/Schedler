@@ -5,6 +5,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## Unreleased
 
 ### Fixed
+- Buat post: account ids saved in the browser from the old server no longer block scheduling ("Akun yang dipilih nggak ditemukan")
 - TikTok downloads are sharper: best video + separate audio are merged (720p instead of the 540p combined file), re-encode at CRF 18
 - The Telegram bot token no longer appears in the server log (httpx request lines are silenced)
 - Instagram via Buffer on a personal profile fails once with a clear fix (switch to a professional account and reconnect in Buffer) instead of retrying 3 times
@@ -12,6 +13,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - TikTok downloads from the VPS: "IP address is blocked" is now treated as a temporary limit and retried (20 s, 1 min, 2 min) instead of failing as "pengunduh bermasalah"
 
 ### Added
+- Buat post is now its own page (`#/buat`): pick videos already downloaded or uploaded from a library (no need to paste the link again, already-posted ones are marked), with the queue and next empty slots of the chosen accounts alongside (`GET /media/library`)
 - YouTube Data API (optional, ADR-012): connect a channel in Akun & slot, then pick playlists (or create one), tags and a custom thumbnail per account or per post. Schedler applies them a few minutes after Buffer publishes the video; failures are retried and reported on Telegram. Google OAuth client is set in Pengaturan
 - Post options per platform, set per account (Akun & slot → "Opsi bawaan post") and overridable per post in the composer and edit dialog: YouTube visibility, made for kids, notify subscribers, license, embedding, AI label, cover frame; Instagram first comment, collaborators, Trial Reel, share to feed, AI label, cover frame; TikTok paid partnership, own-brand promotion, AI label. Sent to Buffer as post metadata
 - Unduh TikTok: "Pulihkan unduhan 3 hari terakhir" brings back downloads missing from the list (`GET /media/recent`)

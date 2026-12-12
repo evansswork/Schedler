@@ -6,6 +6,7 @@ import { ICONS, pageHref, type Page } from './route'
 
 const SHORT: Record<Page, string> = {
   beranda: 'Beranda',
+  buat: 'Buat',
   kalender: 'Kalender',
   antrian: 'Antrian',
   unduh: 'Unduh',

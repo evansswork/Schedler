@@ -237,3 +237,21 @@ def test_recent_lists_live_tiktok_downloads_newest_first(
     session.commit()
     recent = auth_client.get("/api/v1/media/recent").json()
     assert [m["id"] for m in recent] == [second]
+
+
+def test_library_lists_videos_with_post_counts(auth_client: TestClient, session: Session) -> None:
+    from app.models import Platform, Route, TargetStatus
+    from tests.factories import make_account, make_media, make_target
+
+    account = make_account(session, platform=Platform.youtube, label="YT #1", route=Route.buffer)
+    fresh = make_media(session, status=MediaStatus.ready)
+    used = make_media(session, status=MediaStatus.ready)
+    make_target(session, used, account, status=TargetStatus.queued_local)
+    make_target(session, used, account, status=TargetStatus.cancelled)
+    make_media(session, status=MediaStatus.deleted)
+    make_media(session, status=MediaStatus.failed)
+
+    res = auth_client.get("/api/v1/media/library")
+    assert res.status_code == 200
+    posts = {m["id"]: m["posts"] for m in res.json()}
+    assert posts == {fresh.id: 0, used.id: 1}

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, BinaryIO
 
 from sqlalchemy import update
-from sqlmodel import Session, col, select
+from sqlmodel import Session, col, func, select
 
 from app.core.config import get_settings
 from app.core.db import get_engine, utcnow
@@ -254,3 +254,30 @@ async def process_next() -> bool:
         return False
     await process_claimed(media_id)
     return True
+
+
+LIBRARY_LIMIT = 200
+
+
+def library(session: Session) -> list[tuple[MediaAsset, int]]:
+    """Videos that can still be posted (newest first), each with its number of posts.
+
+    Cancelled posts do not count, so a video whose post was cancelled shows as unposted."""
+    rows = session.exec(
+        select(MediaAsset)
+        .where(col(MediaAsset.status).not_in([MediaStatus.deleted, MediaStatus.failed]))
+        .order_by(col(MediaAsset.created_at).desc(), col(MediaAsset.id).desc())
+        .limit(LIBRARY_LIMIT)
+    ).all()
+    counts = dict(
+        session.exec(
+            select(Post.media_id, func.count(col(PostTarget.id)))
+            .join(PostTarget, col(PostTarget.post_id) == Post.id)
+            .where(
+                col(Post.media_id).in_([m.id for m in rows]),
+                PostTarget.status != TargetStatus.cancelled,
+            )
+            .group_by(col(Post.media_id))
+        ).all()
+    )
+    return [(m, counts.get(m.id, 0)) for m in rows]
