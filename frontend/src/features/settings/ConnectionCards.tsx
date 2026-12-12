@@ -10,7 +10,7 @@ import { useSaveSetting, type Config } from './useConfig'
 
 const BUFFER_KEY_URL = 'https://publish.buffer.com/settings/api'
 
-function Card({
+export function Card({
   title,
   ok,
   status,

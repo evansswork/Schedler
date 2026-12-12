@@ -561,6 +561,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Google */
+        put: operations["set_google_api_v1_settings_google_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/password": {
         parameters: {
             query?: never;
@@ -587,6 +604,76 @@ export interface paths {
         };
         /** Health Summary */
         get: operations["health_summary_api_v1_health_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/youtube/connect/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Connect */
+        get: operations["connect_api_v1_youtube_connect__account_id__get"];
+        put?: never;
+        post?: never;
+        /** Disconnect */
+        delete: operations["disconnect_api_v1_youtube_connect__account_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/youtube/playlists/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Playlists */
+        get: operations["list_playlists_api_v1_youtube_playlists__account_id__get"];
+        put?: never;
+        /** Create Playlist */
+        post: operations["create_playlist_api_v1_youtube_playlists__account_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/youtube/thumbnails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Thumbnail */
+        post: operations["upload_thumbnail_api_v1_youtube_thumbnails_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/youtube/thumbnails/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Thumbnail */
+        get: operations["get_thumbnail_api_v1_youtube_thumbnails__name__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -645,6 +732,8 @@ export interface components {
             post_options: {
                 [key: string]: unknown;
             };
+            /** Yt Channel Title */
+            yt_channel_title: string | null;
         };
         /** AccountUpdate */
         AccountUpdate: {
@@ -672,6 +761,11 @@ export interface components {
         Body_upload_api_v1_media_upload_post: {
             /** Files */
             files: string[];
+        };
+        /** Body_upload_thumbnail_api_v1_youtube_thumbnails_post */
+        Body_upload_thumbnail_api_v1_youtube_thumbnails_post: {
+            /** File */
+            file: string;
         };
         /** BufferBudget */
         BufferBudget: {
@@ -766,11 +860,34 @@ export interface components {
              * @enum {string}
              */
             password_source: "web" | "env" | "none";
+            /** Google Client Id */
+            google_client_id: string;
+            /** Google Secret Hint */
+            google_secret_hint: string | null;
+            /**
+             * Google Source
+             * @enum {string}
+             */
+            google_source: "web" | "env" | "none";
+            /** Google Redirect Uri */
+            google_redirect_uri: string;
+        };
+        /** ConnectUrl */
+        ConnectUrl: {
+            /** Url */
+            url: string;
         };
         /** DryRunIn */
         DryRunIn: {
             /** Enabled */
             enabled: boolean;
+        };
+        /** GoogleIn */
+        GoogleIn: {
+            /** Client Id */
+            client_id: string;
+            /** Client Secret */
+            client_secret?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -904,6 +1021,26 @@ export interface components {
             title?: string | null;
             options?: components["schemas"]["PostOptions"] | null;
         };
+        /** PlaylistIn */
+        PlaylistIn: {
+            /** Title */
+            title: string;
+            /**
+             * Privacy
+             * @default public
+             * @enum {string}
+             */
+            privacy: "public" | "unlisted" | "private";
+        };
+        /** PlaylistRead */
+        PlaylistRead: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Privacy */
+            privacy: string;
+        };
         /** PostBatchIn */
         PostBatchIn: {
             /** Account Ids */
@@ -951,6 +1088,14 @@ export interface components {
             license?: ("youtube" | "creativeCommon") | null;
             /** Embeddable */
             embeddable?: boolean | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Playlists */
+            playlists?: {
+                [key: string]: string[];
+            } | null;
+            /** Thumbnailid */
+            thumbnailId?: string | null;
             /** Firstcomment */
             firstComment?: string | null;
             /** Collaborators */
@@ -1013,6 +1158,10 @@ export interface components {
             options: {
                 [key: string]: unknown;
             };
+            /** Yt Extras */
+            yt_extras: {
+                [key: string]: unknown;
+            };
             /** Published Url */
             published_url: string | null;
             /** Last Error Human */
@@ -1044,6 +1193,11 @@ export interface components {
             name: string;
             /** Text */
             text: string;
+        };
+        /** ThumbnailRead */
+        ThumbnailRead: {
+            /** Id */
+            id: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -2025,6 +2179,39 @@ export interface operations {
             };
         };
     };
+    set_google_api_v1_settings_google_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfigRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     set_password_api_v1_settings_password_put: {
         parameters: {
             query?: never;
@@ -2072,6 +2259,198 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthSummary"];
+                };
+            };
+        };
+    };
+    connect_api_v1_youtube_connect__account_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectUrl"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    disconnect_api_v1_youtube_connect__account_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_playlists_api_v1_youtube_playlists__account_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_playlist_api_v1_youtube_playlists__account_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaylistIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaylistRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_thumbnail_api_v1_youtube_thumbnails_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_thumbnail_api_v1_youtube_thumbnails_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThumbnailRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_thumbnail_api_v1_youtube_thumbnails__name__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

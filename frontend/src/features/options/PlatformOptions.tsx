@@ -3,8 +3,10 @@ import { useId, useRef, type ReactNode } from 'react'
 
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import type { Platform, PostOptions } from '@/lib/api'
+import type { Account, Platform, PostOptions } from '@/lib/api'
 import { cn } from '@/lib/utils'
+
+import { YouTubeApiOptions } from './YouTubeApiOptions'
 
 type Props = {
   platform: Platform
@@ -12,6 +14,8 @@ type Props = {
   onChange: (next: PostOptions) => void
   /** Video to pick a cover frame from; omitted for account defaults. */
   video?: { url: string; durationS: number } | null
+  /** YouTube channels the post goes to, for the YouTube API options (playlists). */
+  ytAccounts?: Account[]
 }
 
 type Choice<T> = { value: T; label: string; icon?: ReactNode }
@@ -139,7 +143,7 @@ function CoverPicker({
 }
 
 /** Per-post platform options (Buffer metadata). Shared by the composer, edit dialog and accounts. */
-export function PlatformOptions({ platform, value, onChange, video }: Props) {
+export function PlatformOptions({ platform, value, onChange, video, ytAccounts = [] }: Props) {
   const set = (patch: PostOptions) => onChange({ ...value, ...patch })
   const cover = video && platform !== 'tiktok' && (
     <CoverPicker
@@ -210,6 +214,7 @@ export function PlatformOptions({ platform, value, onChange, video }: Props) {
           {ai}
         </div>
         {cover}
+        <YouTubeApiOptions value={value} set={set} accounts={ytAccounts} />
       </div>
     )
 

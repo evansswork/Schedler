@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
-from app.jobs.buffer import buffer_refill_job, buffer_sync_job
+from app.jobs.buffer import buffer_refill_job, buffer_sync_job, youtube_extras_job
 from app.jobs.maintenance import backup_db_job, cleanup_media_job, update_ytdlp_job
 from app.jobs.notifications import daily_summary_job, send_notifications_job
 from app.jobs.process_media import process_media_job
@@ -46,6 +46,7 @@ def create_scheduler() -> AsyncIOScheduler:
     for func, job_id, seconds in (
         (buffer_refill_job, "buffer_refill", 60),
         (buffer_sync_job, "buffer_sync", 60),
+        (youtube_extras_job, "youtube_extras", 120),
         (send_notifications_job, "send_notifications", 15),
         (cleanup_media_job, "cleanup_media", 3600),
     ):

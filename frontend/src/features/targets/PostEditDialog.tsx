@@ -213,6 +213,7 @@ function Editor({ targets, start, onDone }: EditorProps) {
               platform={current.account.platform}
               value={text.options}
               onChange={(options) => set({ options })}
+              ytAccounts={[current.account]}
               video={
                 current.media.public_url && current.media.duration_s
                   ? { url: current.media.public_url, durationS: current.media.duration_s }

@@ -12,5 +12,12 @@ describe('optionSummary', () => {
       optionSummary('ig', { trialReelGraduationStrategy: 'manual', collaborators: ['a'] }),
     ).toBe('Trial Reel · 1 kolaborator')
     expect(optionSummary('tiktok', {})).toBe('Bawaan')
+    expect(
+      optionSummary('youtube', {
+        playlists: { a: ['PL1', 'PL2'], b: ['PL3'] },
+        tags: ['x'],
+        thumbnailId: 't.png',
+      }),
+    ).toBe('Publik · 3 playlist · 1 tag · Thumbnail')
   })
 })

@@ -88,6 +88,18 @@ docker compose -f deploy/docker-compose.yml up -d --build
 
 Database migrations run automatically when the app starts. Posts due during the restart are handled when it is back (Instagram posts more than 6 hours late are not published; they show in Perlu perhatian).
 
+## 7a. YouTube API (optional: playlists, tags, thumbnails)
+
+One-time, in https://console.cloud.google.com with the Google account that owns the channel:
+
+1. Create a project (any name, e.g. "Schedler").
+2. APIs & Services → Library → enable **YouTube Data API v3**.
+3. OAuth consent screen (Google Auth Platform): External, app name "Schedler", your email as support and developer contact. Scopes: add `.../auth/youtube`.
+4. Audience → **Publish app** ("In production"). Without this the login stops working after 7 days. Google will not review it for one user; the consent screen just shows a "Google hasn't verified this app" warning (Advanced → continue).
+5. Credentials → Create credentials → OAuth client ID → **Web application**. Authorized redirect URI: the one shown in Pengaturan → YouTube API, e.g. `https://schedler.example.duckdns.org/api/v1/youtube/callback`.
+6. Copy Client ID and Client Secret into Pengaturan → YouTube API → Simpan.
+7. Akun & slot → YT card → YouTube API → Sambungkan. Pick the channel (brand channels show a picker), allow access. Repeat for each YouTube account.
+
 ## 8. Backups
 
 Every night at 03.00 WIB the app copies the database to `data/backups/` and keeps 7 days. Copy one off the server now and then:

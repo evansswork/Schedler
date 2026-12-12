@@ -36,7 +36,12 @@ export function DefaultOptions({ account }: { account: Account }) {
         </span>
       </summary>
       <div className="space-y-3 pt-3">
-        <PlatformOptions platform={account.platform} value={draft} onChange={setDraft} />
+        <PlatformOptions
+          platform={account.platform}
+          value={draft}
+          onChange={setDraft}
+          ytAccounts={[account]}
+        />
         <div className="flex justify-end gap-2">
           {dirty && (
             <Button variant="ghost" size="sm" onClick={() => setDraft(account.post_options)}>

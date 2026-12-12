@@ -19,6 +19,8 @@ import { CategorySelect } from './CategorySelect'
 import { DefaultOptions } from './DefaultOptions'
 import { SlotEditor } from './SlotEditor'
 import { TokenDialog } from './TokenDialog'
+import { useYouTubeConnectResult } from './useYouTubeConnectResult'
+import { YouTubeApiConnect } from './YouTubeApiConnect'
 
 function connection(account: Account, now: Date): { text: string; tone: string } {
   if (!account.connected) return { text: 'Belum terhubung', tone: 'text-muted-foreground' }
@@ -117,8 +119,9 @@ function AccountCard({ account, meter, onShowQueue }: CardProps) {
         <SlotEditor account={account} />
       </section>
       {account.platform === 'youtube' && (
-        <div className="border-t pt-4">
+        <div className="space-y-4 border-t pt-4">
           <CategorySelect account={account} />
+          <YouTubeApiConnect account={account} />
         </div>
       )}
       <div className="border-t pt-4">
@@ -129,6 +132,7 @@ function AccountCard({ account, meter, onShowQueue }: CardProps) {
 }
 
 export function AccountsPage({ onShowQueue }: { onShowQueue: (accountId: string) => void }) {
+  useYouTubeConnectResult()
   const health = useHealth()
   const meters = new Map(health.data?.accounts.map((a) => [a.id, a]))
   const accounts = useQuery({
@@ -158,7 +162,7 @@ export function AccountsPage({ onShowQueue }: { onShowQueue: (accountId: string)
       </p>
     )
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
+    <div className="grid items-start gap-4 xl:grid-cols-2">
       <ConnectGuide accounts={accounts.data} />
       <ul className="contents">
         {accounts.data.map((a) => (

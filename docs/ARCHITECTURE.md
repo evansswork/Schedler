@@ -41,6 +41,7 @@ Account
   timezone (default Asia/Jakarta), slots: JSON ["11:00","19:00"], weekdays: JSON [1..7]
   active: bool, created_at, updated_at
   post_options: JSON {}        # default per-post options (PostOptions, Buffer field names)
+  yt_refresh_enc?, yt_channel_id?, yt_channel_title?   # YouTube Data API OAuth (ADR-012)
 
 MediaAsset
   id, source: tiktok_link|upload, source_url?, source_caption?
@@ -56,6 +57,7 @@ PostTarget                   # one per account; the unit that gets scheduled and
   id, post_id → Post, account_id → Account
   title?, caption, yt_kind?: short|video
   options: JSON {}              # PostOptions copied from Account.post_options unless set per post
+  yt_extras: JSON {}            # YouTube API steps after publish: done[], attempts, state, error
   scheduled_at (UTC), schedule_mode: exact|slot
   status: draft|waiting_media|queued_local|sent_to_buffer|publishing|published|failed|cancelled|manual_required
   provider_ref?   # Buffer post id or IG container/media id
@@ -99,6 +101,7 @@ waiting_media / queued_local / failed ──user cancel──▶ cancelled  (pub
 | `process_media` | 30 s | Picks `pending` media: download (yt-dlp), probe, normalize, store, set `public_url`, mark `ready`; moves its targets to `queued_local` |
 | `publish_ig_due` | 1 min | One step per IG target with `scheduled_at <= now + 5 min` (and `next_attempt_at` passed): `submit` creates the REELS container (`provider_ref`); `sync` polls `status_code` and, once `FINISHED` and due, checks quota → `media_publish` → permalink. A container already `PUBLISHED` (crash recovery) is just marked published |
 | `buffer_refill` | 1 min | Per Buffer account: count our own `sent_to_buffer` targets (no API call). If < 10, send the earliest `queued_local` targets with `dueAt = scheduled_at` (now + 2 min if already past). Skipped while the API budget is low |
+| `youtube_extras` | 2 min | Published YouTube targets (last 3 days) whose options ask for tags, playlists or a thumbnail: find the video id (Buffer link, else newest uploads by title), run the missing steps, record each in `yt_extras`; retry 5 min (quota: wait without counting), fail after 3 tries with a Telegram note (ADR-012) |
 | `buffer_sync` | 1 min | Only `sent_to_buffer` targets 1 min past due: `post(id)` → `sent` = `published` (+ URL); still waiting = look again in 3 min; `error` = delete the Buffer post, then retry/failed like IG |
 | `cleanup_media` | 1 h | Delete files whose targets are all published/failed/cancelled for 24 h (never while a target waits, is in Buffer or is `manual_required`; unscheduled uploads after 3 days); mark `deleted` |
 | `refresh_ig_tokens` | daily | Refresh IG long-lived tokens expiring in < 15 days; warn on Telegram if refresh fails |
@@ -139,6 +142,12 @@ Implementations: `IgDirectPublisher`, `BufferPublisher`, `FakePublisher` (tests,
 - Rescheduling or cancelling a `sent_to_buffer` target calls `editPost` / `deletePost` first; if Buffer refuses, the local post is left unchanged.
 - The media URL must stay reachable until the post publishes, so do not delete media while any Buffer target is pending.
 - TikTok risk: URL-pulled TikTok video may require a verified domain. If `createPost` for TikTok fails for that reason, set the target to `manual_required` and notify.
+
+### 6.2a YouTube Data API (ADR-012)
+
+- `publishers/youtube_client.py`: OAuth (`access_type=offline`, `prompt=consent`), token refresh, `channels`, `playlists` (list/insert), `playlistItems`, `videos` (list + update snippet), `thumbnails.set`. `FakeYouTube` when `DRY_RUN=true`.
+- `services/youtube.py`: connect/disconnect (signed `state`, callback `/api/v1/youtube/callback` redirects to `/?youtube=…#/akun`), playlists, thumbnail storage (`media/thumbs/`, JPG/PNG ≤ 2 MB, checked by magic bytes), and the after-publish steps.
+- Options `tags`, `playlists` (account id → playlist ids, since playlists belong to one channel) and `thumbnailId` live in `PostOptions` but are never sent to Buffer.
 
 ### 6.3 Downloader (yt-dlp)
 

@@ -9,7 +9,7 @@ import { optionSummary } from '@/features/options/summary'
 import { PlatformOptions } from '@/features/options/PlatformOptions'
 import { TemplatePicker } from '@/features/templates/TemplatePicker'
 import { appendBlock } from '@/features/templates/useTemplates'
-import type { Platform, PostOptions } from '@/lib/api'
+import type { Account, Platform, PostOptions } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
 import {
@@ -33,13 +33,14 @@ type Props = {
   videoUrl: string | null
   durationS: number | null
   defaults: Partial<Record<Platform, PostOptions>> // options of the first selected account
+  ytAccounts: Account[] // selected YouTube accounts (playlists are per channel)
   placeholder: string
   onCaption: (value: string) => void
   onOverride: (platform: Platform, patch: Override) => void
 }
 
 export function CaptionTabs(props: Props) {
-  const { n, row, platforms, videoUrl, durationS, defaults, placeholder, ...on } = props
+  const { n, row, platforms, videoUrl, durationS, defaults, ytAccounts, placeholder, ...on } = props
   const [tab, setTab] = useState<'all' | Platform>('all')
   const [preview, setPreview] = useState(false)
   const own = (p: Platform) => row.overrides?.[p] ?? {}
@@ -62,6 +63,7 @@ export function CaptionTabs(props: Props) {
           value={options(p)}
           onChange={(next) => on.onOverride(p, { options: next })}
           video={video}
+          ytAccounts={ytAccounts}
         />
       </div>
     </details>

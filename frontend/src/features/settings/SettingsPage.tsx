@@ -10,6 +10,7 @@ import { useHealth } from '@/features/health/useHealth'
 import { TemplatesCard } from '@/features/templates/TemplatesCard'
 
 import { BufferCard, PasswordCard, TelegramCard } from './ConnectionCards'
+import { GoogleCard } from './GoogleCard'
 import { PostingModeCard } from './PostingModeCard'
 import { useConfig } from './useConfig'
 import { api } from '@/lib/api'
@@ -117,6 +118,7 @@ export function SettingsPage({ onLogout }: { onLogout: () => void }) {
             onTest={() => telegramTest.mutate()}
             testing={telegramTest.isPending}
           />
+          <GoogleCard config={config.data} />
         </>
       )}
       <TemplatesCard />

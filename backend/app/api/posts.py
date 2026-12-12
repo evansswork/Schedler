@@ -39,6 +39,7 @@ class TargetRead(SQLModel):
     title: str | None
     yt_kind: YtKind | None
     options: dict[str, Any]
+    yt_extras: dict[str, Any]
     published_url: str | None
     last_error_human: str | None
     account: AccountRead

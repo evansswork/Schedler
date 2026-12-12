@@ -58,6 +58,16 @@ Source: https://developers.buffer.com (read 2026-11-27); checked live on 2026-11
 - Media: public, direct, stable HTTPS URL reachable until Buffer publishes (R2 public URL works). Do not clean it up early.
 - TikTok risk: URL-pulled TikTok video may require a verified domain (user report on Buffer's roadmap, **verify live**). If `createPost` for TikTok fails that way, the target becomes `manual_required` (owner downloads the file + copies the caption).
 
+## YouTube Data API (playlists, tags, thumbnails; ADR-012)
+
+Source: developers.google.com/youtube/v3 (read 2026-12-12). Nothing here is **verified live** yet; check on the first connected channel and fix code and this file together.
+
+- OAuth: `https://accounts.google.com/o/oauth2/v2/auth` with `scope=https://www.googleapis.com/auth/youtube`, `access_type=offline`, `prompt=consent`; token `POST https://oauth2.googleapis.com/token` (`authorization_code`, then `refresh_token`). Consent screen must be "In production" or refresh tokens die after 7 days. `invalid_grant` → reconnect.
+- Calls (units): `channels.list?mine=true` 1, `playlists.list` 1, `playlists.insert` 50, `playlistItems.list` 1, `playlistItems.insert` 50, `videos.list` 1, `videos.update part=snippet` 50 (replaces the whole snippet: send back title, description, categoryId with the new tags), `thumbnails.set` 50 (upload endpoint, raw image body, JPG/PNG ≤ 2 MB; 403 = channel not verified for custom thumbnails). Default quota 10,000/day; `quotaExceeded` → wait.
+- Tags: ≤ 500 characters total, tags with spaces count their quotes.
+- Never upload through the API: unverified projects get uploads locked private.
+- Video id: from Buffer's `externalLink` (`/shorts/ID`, `watch?v=ID`, `youtu.be/ID`); if missing, newest 15 items of the channel's uploads playlist matched by title (**verify live** that Buffer's link is present).
+
 ## yt-dlp (TikTok download)
 
 - Only for the owner's own videos.
