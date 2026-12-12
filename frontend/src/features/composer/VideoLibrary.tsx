@@ -1,9 +1,19 @@
-import { useQuery } from '@tanstack/react-query'
-import { Check, Download } from 'lucide-react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Check, Download, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { toast } from 'sonner'
 
 import { pageHref } from '@/app/route'
 import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { api } from '@/lib/api'
 import type { components } from '@/lib/api-types'
@@ -16,12 +26,28 @@ export type LibraryItem = components['schemas']['LibraryItem']
 const PAGE = 24
 const BUSY = new Set(['pending', 'downloading', 'processing'])
 
-type Props = { selected: string[]; onToggle: (item: LibraryItem) => void }
+type Props = {
+  selected: string[]
+  onToggle: (item: LibraryItem) => void
+  onDeleted: (id: string) => void
+}
 
 /** Videos already on the server: click to add to (or remove from) the post. */
-export function VideoLibrary({ selected, onToggle }: Props) {
+export function VideoLibrary({ selected, onToggle, onDeleted }: Props) {
+  const queryClient = useQueryClient()
   const [unposted, setUnposted] = useState(false)
   const [shown, setShown] = useState(PAGE)
+  const [doomed, setDoomed] = useState<LibraryItem | null>(null)
+  const remove = useMutation({
+    mutationFn: (m: LibraryItem) => api<undefined>(`/media/${m.id}`, { method: 'DELETE' }),
+    onSuccess: (_, m) => {
+      toast.success('Video dihapus.')
+      onDeleted(m.id)
+      setDoomed(null)
+      void queryClient.invalidateQueries({ queryKey: queryKeys.mediaLibrary })
+    },
+    onError: (err) => toast.error(err.message),
+  })
   const library = useQuery({
     queryKey: queryKeys.mediaLibrary,
     queryFn: () => api<LibraryItem[]>('/media/library'),
@@ -84,7 +110,7 @@ export function VideoLibrary({ selected, onToggle }: Props) {
         {items.slice(0, shown).map((m) => {
           const on = selected.includes(m.id)
           return (
-            <li key={m.id}>
+            <li key={m.id} className="group/tile relative">
               <button
                 type="button"
                 aria-pressed={on}
@@ -129,6 +155,15 @@ export function VideoLibrary({ selected, onToggle }: Props) {
                 )}
                 <span className="sr-only">{on ? 'Dipilih' : 'Pilih video ini'}</span>
               </button>
+              <button
+                type="button"
+                onClick={() => setDoomed(m)}
+                aria-label="Hapus video ini"
+                title="Hapus video"
+                className="absolute right-1.5 bottom-1.5 grid size-7 place-items-center rounded-full bg-black/60 text-white opacity-100 transition-opacity hover:bg-red-600 focus-visible:opacity-100 lg:opacity-0 lg:group-hover/tile:opacity-100"
+              >
+                <Trash2 aria-hidden className="size-3.5" />
+              </button>
             </li>
           )
         })}
@@ -143,6 +178,33 @@ export function VideoLibrary({ selected, onToggle }: Props) {
           Tampilkan {Math.min(PAGE, items.length - shown)} lagi
         </Button>
       )}
+
+      <Dialog open={doomed !== null} onOpenChange={(open) => !open && setDoomed(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Hapus video ini?</DialogTitle>
+            <DialogDescription>
+              File-nya dihapus dari server. Post yang sudah tayang nggak terpengaruh. Video yang
+              masih dipakai post terjadwal nggak bisa dihapus.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline" size="lg">
+                Kembali
+              </Button>
+            </DialogClose>
+            <Button
+              variant="destructive"
+              size="lg"
+              disabled={remove.isPending}
+              onClick={() => doomed && remove.mutate(doomed)}
+            >
+              Hapus video
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   )
 }

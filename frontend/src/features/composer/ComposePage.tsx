@@ -267,7 +267,11 @@ export function ComposePage({ accounts, preset, onPresetUsed }: Props) {
             'lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto lg:pr-1',
           )}
         >
-          <VideoLibrary selected={mediaIds} onToggle={toggleMedia} />
+          <VideoLibrary
+            selected={mediaIds}
+            onToggle={toggleMedia}
+            onDeleted={(id) => mediaIds.includes(id) && remove(mediaIds.indexOf(id))}
+          />
         </div>
 
         <section

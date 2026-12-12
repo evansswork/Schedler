@@ -92,6 +92,11 @@ def media_library(session: Annotated[Session, Depends(get_session)]) -> list[Lib
     ]
 
 
+@router.delete("/{media_id}", status_code=204)
+def delete_media(media_id: str, session: Annotated[Session, Depends(get_session)]) -> None:
+    media_service.delete_media(session, media_id)
+
+
 @router.get("")
 def list_media(
     session: Annotated[Session, Depends(get_session)],
