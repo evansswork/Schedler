@@ -16,9 +16,10 @@ import { queryKeys } from '@/lib/queryKeys'
 
 import { groupByDay, withSlots } from './logic'
 import { QueueStats } from './QueueStats'
+import { QuotaStrip } from './QuotaStrip'
 import { QueueDay, type QueueView } from './QueueDay'
 import { SelectionBar } from './SelectionBar'
-import { fetchTargets, TABS, type Tab, type TabSpec } from './tabs'
+import { fetchTargets, heldForBuffer, TABS, type Tab, type TabSpec } from './tabs'
 
 type Props = PageFilter & { onCreate: () => void }
 
@@ -80,6 +81,8 @@ export function QueuePage({ onCreate, accounts, accountId, onAccount, onFillSlot
   const free = useFreeSlots(accountId ? [accountId] : [], slotsEnd, showSlots)
   const slots = showSlots && accountId ? (free.data?.[accountId] ?? []) : []
   const items = withSlots(rows, slots)
+  // The next post to go out gets the spotlight (posts held for a Buffer slot are not "next").
+  const nextId = tab === 'scheduled' ? rows.find((t) => !heldForBuffer(t))?.id : undefined
   const selectable = rows.filter((t) => CANCELLABLE.includes(t.status))
   const selected = selectable.filter((t) => picked.has(t.id))
   const toggle = (id: string, on: boolean) =>
@@ -94,6 +97,7 @@ export function QueuePage({ onCreate, accounts, accountId, onAccount, onFillSlot
     <div className={view === 'grid' ? 'max-w-6xl space-y-5' : 'max-w-4xl space-y-5'}>
       <AccountFilter accounts={accounts} value={accountId} onChange={onAccount} />
       <QueueStats tab={tab} onPick={setTab} accountId={accountId} />
+      <QuotaStrip accounts={accountId ? accounts.filter((a) => a.id === accountId) : accounts} />
       <div className="flex items-center gap-2">
         <label className="relative block min-w-0 flex-1 sm:max-w-sm">
           <span className="sr-only">Cari caption atau akun</span>
@@ -178,6 +182,7 @@ export function QueuePage({ onCreate, accounts, accountId, onAccount, onFillSlot
             key={day.key}
             day={day}
             view={view}
+            nextId={nextId}
             accountId={accountId}
             onFillSlot={onFillSlot}
             picked={picked}
