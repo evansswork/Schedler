@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import AwareDatetime
@@ -38,6 +38,7 @@ class TargetRead(SQLModel):
     caption: str
     title: str | None
     yt_kind: YtKind | None
+    options: dict[str, Any]
     published_url: str | None
     last_error_human: str | None
     account: AccountRead

@@ -12,6 +12,7 @@ export type PostBatch = Schemas['PostBatchIn']
 export type ScheduleMode = Schemas['ScheduleMode']
 export type AccountUpdate = Schemas['AccountUpdate']
 export type BufferChannel = Schemas['BufferChannelRead']
+export type PostOptions = Schemas['PostOptions']
 
 export class ApiError extends Error {
   readonly status: number

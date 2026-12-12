@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Copy } from 'lucide-react'
+import { Copy, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -19,9 +19,11 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { hashtagCount, IG_MAX_HASHTAGS, YT_TITLE_MAX } from '@/features/composer/logic'
+import { PlatformOptions } from '@/features/options/PlatformOptions'
+import { optionSummary } from '@/features/options/summary'
 import { TemplatePicker } from '@/features/templates/TemplatePicker'
 import { appendBlock } from '@/features/templates/useTemplates'
-import { api, type Target } from '@/lib/api'
+import { api, type PostOptions, type Target } from '@/lib/api'
 import { formatWIB } from '@/lib/format'
 import { queryKeys } from '@/lib/queryKeys'
 import { cn } from '@/lib/utils'
@@ -29,7 +31,8 @@ import { cn } from '@/lib/utils'
 import { RESCHEDULABLE } from './status'
 
 const CAPTION_MAX = 2200
-type Text = { caption: string; title: string }
+type Text = { caption: string; title: string; options: PostOptions }
+const same = (a: PostOptions, b: PostOptions) => JSON.stringify(a) === JSON.stringify(b)
 type Props = { target: Target; open: boolean; onOpenChange: (open: boolean) => void }
 
 /** Edit a post's text on every account it goes to: YouTube title + description, IG and TikTok caption. */
@@ -72,15 +75,21 @@ function Editor({ targets, start, onDone }: EditorProps) {
   const queryClient = useQueryClient()
   const [tab, setTab] = useState(start.id)
   const [texts, setTexts] = useState<Record<string, Text>>(() =>
-    Object.fromEntries(targets.map((t) => [t.id, { caption: t.caption, title: t.title ?? '' }])),
+    Object.fromEntries(
+      targets.map((t) => [t.id, { caption: t.caption, title: t.title ?? '', options: t.options }]),
+    ),
   )
-  const textOf = (id: string): Text => texts[id] ?? { caption: '', title: '' }
+  const textOf = (id: string): Text => texts[id] ?? { caption: '', title: '', options: {} }
+  const optionsChanged = (t: Target) => !same(textOf(t.id).options, t.options)
   const current = targets.find((t) => t.id === tab) ?? start
   const text = textOf(tab)
   const set = (patch: Partial<Text>) =>
     setTexts((old) => ({ ...old, [tab]: { ...text, ...patch } }))
   const changed = targets.filter(
-    (t) => textOf(t.id).caption !== t.caption || textOf(t.id).title !== (t.title ?? ''),
+    (t) =>
+      textOf(t.id).caption !== t.caption ||
+      textOf(t.id).title !== (t.title ?? '') ||
+      optionsChanged(t),
   )
   const tooMany = targets.filter(
     (t) => t.account.platform === 'ig' && hashtagCount(textOf(t.id).caption) > IG_MAX_HASHTAGS,
@@ -93,6 +102,7 @@ function Editor({ targets, start, onDone }: EditorProps) {
           json: {
             caption: textOf(t.id).caption,
             ...(t.account.platform === 'youtube' && { title: textOf(t.id).title }),
+            ...(optionsChanged(t) && { options: textOf(t.id).options }),
           },
         })
     },
@@ -119,7 +129,7 @@ function Editor({ targets, start, onDone }: EditorProps) {
         <DialogDescription>
           Tayang {formatWIB(current.scheduled_at)}. Tiap akun bisa punya teks sendiri.
           {changed.some((t) => t.status === 'sent_to_buffer') &&
-            ' Post yang sudah di Buffer ditarik lalu dikirim ulang dengan teks baru.'}
+            ' Post yang sudah di Buffer ditarik lalu dikirim ulang dengan perubahan ini.'}
         </DialogDescription>
       </DialogHeader>
 
@@ -189,6 +199,28 @@ function Editor({ targets, start, onDone }: EditorProps) {
             </span>
           </p>
         </div>
+        <details className="bg-muted/40 rounded-xl border open:pb-3">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-[13px] font-medium [&::-webkit-details-marker]:hidden">
+            <SlidersHorizontal aria-hidden className="text-primary size-4" />
+            Opsi {current.account.label}
+            <span className="text-muted-foreground ml-auto truncate text-[12px] font-normal">
+              {optionSummary(current.account.platform, text.options)}
+            </span>
+          </summary>
+          <div className="px-3 pt-1">
+            <PlatformOptions
+              key={tab}
+              platform={current.account.platform}
+              value={text.options}
+              onChange={(options) => set({ options })}
+              video={
+                current.media.public_url && current.media.duration_s
+                  ? { url: current.media.public_url, durationS: current.media.duration_s }
+                  : null
+              }
+            />
+          </div>
+        </details>
         {targets.length > 1 && (
           <Button
             type="button"

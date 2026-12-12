@@ -12,6 +12,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - TikTok downloads from the VPS: "IP address is blocked" is now treated as a temporary limit and retried (20 s, 1 min, 2 min) instead of failing as "pengunduh bermasalah"
 
 ### Added
+- Post options per platform, set per account (Akun & slot → "Opsi bawaan post") and overridable per post in the composer and edit dialog: YouTube visibility, made for kids, notify subscribers, license, embedding, AI label, cover frame; Instagram first comment, collaborators, Trial Reel, share to feed, AI label, cover frame; TikTok paid partnership, own-brand promotion, AI label. Sent to Buffer as post metadata
 - Unduh TikTok: "Pulihkan unduhan 3 hari terakhir" brings back downloads missing from the list (`GET /media/recent`)
 - Unduh TikTok: grid of 2–3 columns, keeps up to 100 videos, "Hapus semua dari daftar"
 - TikTok downloads in 1080p when TikTok has it (via tikwm, retried after 5 s and 15 s, then falls back to yt-dlp's 720p; ADR-011); Unduh in the phone tab bar

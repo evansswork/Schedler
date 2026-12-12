@@ -102,6 +102,8 @@ class Account(SQLModel, table=True):
     buffer_channel_id: str | None = None
     buffer_key_ref: str | None = None
     yt_category_id: str | None = None  # YouTube category for Buffer posts
+    # Default PostOptions for new posts (Buffer metadata names, see services/post_options.py)
+    post_options: dict[str, Any] = Field(default_factory=dict, sa_type=JSON)
     token_enc: str | None = None
     token_expires_at: datetime | None = Field(default=None, sa_type=UTCDateTime)
     timezone: str = "Asia/Jakarta"
@@ -152,6 +154,7 @@ class PostTarget(SQLModel, table=True):
     title: str | None = None
     caption: str = ""
     yt_kind: YtKind | None = None
+    options: dict[str, Any] = Field(default_factory=dict, sa_type=JSON)  # PostOptions
     scheduled_at: datetime = Field(sa_type=UTCDateTime)
     schedule_mode: ScheduleMode = ScheduleMode.exact
     status: TargetStatus = TargetStatus.waiting_media

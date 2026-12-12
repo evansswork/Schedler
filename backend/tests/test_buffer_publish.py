@@ -16,6 +16,7 @@ from app.models import (
     Account,
     MediaAsset,
     MediaStatus,
+    Orientation,
     Platform,
     PostTarget,
     Route,
@@ -368,3 +369,102 @@ def test_edit_rules(auth_client: TestClient, session: Session, media: MediaAsset
 
     done = make_target(session, media, ig, status=TargetStatus.published)
     assert auth_client.patch(f"/api/v1/targets/{done.id}", json={"caption": "x"}).status_code == 409
+
+
+ALL_OPTIONS = {
+    "isAiGenerated": True,
+    "thumbnailOffset": 1500,
+    "privacy": "unlisted",
+    "madeForKids": False,
+    "notifySubscribers": False,
+    "firstComment": "Link di bio",
+    "collaborators": ["teman"],
+    "trialReelGraduationStrategy": "manual",
+    "isBrandedContent": True,
+}
+
+
+@pytest.mark.usefixtures("live")
+def test_options_reach_each_platform_metadata(session: Session, media: MediaAsset) -> None:
+    from app.publishers.buffer import BufferPublisher
+
+    settings = get_settings()
+    yt, ig = linked(session), linked(session, "IG #1", Platform.ig)
+    tiktok = linked(session, "TikTok", Platform.tiktok)
+    target = make_target(session, media, yt, scheduled_at=T, options=ALL_OPTIONS)
+
+    def payload(account: Account) -> dict[str, Any]:
+        with time_machine.travel(T - timedelta(days=1), tick=False):
+            return BufferPublisher(account, settings).payload(target, media)
+
+    data = payload(yt)
+    assert data["assets"][0]["video"]["metadata"] == {"thumbnailOffset": 1500}
+    assert {k: data["metadata"]["youtube"][k] for k in ("privacy", "madeForKids")} == {
+        "privacy": "unlisted",
+        "madeForKids": False,
+    }
+    assert "firstComment" not in data["metadata"]["youtube"]
+
+    data = payload(ig)
+    assert data["metadata"]["instagram"] == {
+        "type": "reel",
+        "shouldShareToFeed": True,
+        "isAiGenerated": True,
+        "firstComment": "Link di bio",
+        "collaborators": ["teman"],
+        "trialReelGraduationStrategy": "manual",
+    }
+
+    data = payload(tiktok)
+    assert data["metadata"] == {"tiktok": {"isAiGenerated": True, "isBrandedContent": True}}
+    assert "metadata" not in data["assets"][0]["video"]
+
+
+def test_new_posts_take_account_defaults_unless_overridden(
+    auth_client: TestClient, session: Session
+) -> None:
+    media = make_media(
+        session, status=MediaStatus.ready, orientation=Orientation.vertical, duration_s=30
+    )
+    yt, ig = linked(session), linked(session, "IG #1", Platform.ig)
+    res = auth_client.patch(
+        f"/api/v1/accounts/{yt.id}",
+        json={"post_options": {"madeForKids": False, "privacy": "public"}},
+    )
+    assert res.json()["post_options"] == {"madeForKids": False, "privacy": "public"}
+
+    when = (utcnow() + timedelta(days=1)).isoformat()
+    item = {
+        "media_id": media.id,
+        "scheduled_at": when,
+        "overrides": {"ig": {"options": {"collaborators": ["@teman"]}}},
+    }
+    res = auth_client.post("/api/v1/posts", json={"account_ids": [yt.id, ig.id], "items": [item]})
+    assert res.status_code == 201, res.text
+    by_account = {t["account"]["id"]: t["options"] for t in res.json()}
+    assert by_account == {
+        yt.id: {"madeForKids": False, "privacy": "public"},
+        ig.id: {"collaborators": ["teman"]},
+    }
+
+    tid = res.json()[0]["id"]
+    res = auth_client.patch(f"/api/v1/targets/{tid}", json={"options": {"privacy": "private"}})
+    assert res.json()["options"] == {"privacy": "private"}
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"unknown": True},
+        {"privacy": "secret"},
+        {"collaborators": ["a", "b", "c", "d", "e", "f"]},
+        {"collaborators": ["bukan username!"]},
+        {"thumbnailOffset": -1},
+    ],
+)
+def test_bad_options_are_rejected(
+    auth_client: TestClient, session: Session, options: dict[str, Any]
+) -> None:
+    yt = linked(session)
+    res = auth_client.patch(f"/api/v1/accounts/{yt.id}", json={"post_options": options})
+    assert res.status_code == 422

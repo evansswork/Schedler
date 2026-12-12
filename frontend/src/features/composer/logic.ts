@@ -1,7 +1,8 @@
-import type { Account, Media, Platform, ScheduleMode } from '@/lib/api'
+import type { Account, Media, Platform, PostOptions, ScheduleMode } from '@/lib/api'
 import { fromWibInput, toWibInput } from '@/lib/format'
 
-export type Override = { caption?: string; title?: string }
+// options: set once the owner touches them; until then each account's defaults apply
+export type Override = { caption?: string; title?: string; options?: PostOptions }
 export type Overrides = Partial<Record<Platform, Override>>
 export type Row = {
   mediaId: string
@@ -30,13 +31,14 @@ export function defaultTitle(row: Row): string {
   return (line ?? 'Video baru').slice(0, YT_TITLE_MAX)
 }
 
-/** Overrides as sent to the API: only non-empty values. */
+/** Overrides as sent to the API: only non-empty text, plus options the owner set. */
 export function apiOverrides(row: Row): Record<string, Override> {
   const out: Record<string, Override> = {}
   for (const [platform, o] of Object.entries(row.overrides ?? {})) {
     const clean: Override = {}
     if (o?.caption?.trim()) clean.caption = o.caption.trim()
     if (o?.title?.trim()) clean.title = o.title.trim()
+    if (o?.options) clean.options = o.options
     if (Object.keys(clean).length) out[platform] = clean
   }
   return out

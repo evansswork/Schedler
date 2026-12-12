@@ -14,6 +14,22 @@ from app.publishers.buffer_client import BufferClient, BufferError, iso
 from app.publishers.errors import ErrorKind
 
 MIN_LEAD = timedelta(minutes=2)  # Buffer needs dueAt in the future
+# PostOptions keys each platform's Buffer metadata accepts (thumbnailOffset goes on the asset).
+OPTION_KEYS: dict[Platform, frozenset[str]] = {
+    Platform.youtube: frozenset(
+        {"isAiGenerated", "privacy", "madeForKids", "notifySubscribers", "license", "embeddable"}
+    ),
+    Platform.ig: frozenset(
+        {
+            "isAiGenerated",
+            "firstComment",
+            "collaborators",
+            "shouldShareToFeed",
+            "trialReelGraduationStrategy",
+        }
+    ),
+    Platform.tiktok: frozenset({"isAiGenerated", "isBrandedContent", "isBrandOrganic"}),
+}
 YT_TITLE_MAX = 100
 POST_FAILED = "Buffer gagal memposting video ini."
 
@@ -55,16 +71,23 @@ class BufferPublisher:
             "dueAt": iso(due),
             "assets": [{"video": {"url": media.public_url}}],
         }
+        opts = target.options or {}
+        if "thumbnailOffset" in opts and self._account.platform is not Platform.tiktok:
+            data["assets"][0]["video"]["metadata"] = {"thumbnailOffset": opts["thumbnailOffset"]}
+        own = {k: v for k, v in opts.items() if k in OPTION_KEYS[self._account.platform]}
         if self._account.platform is Platform.ig:
-            data["metadata"] = {"instagram": {"type": "reel", "shouldShareToFeed": True}}
+            data["metadata"] = {"instagram": {"type": "reel", "shouldShareToFeed": True, **own}}
         if self._account.platform is Platform.youtube:
             data["metadata"] = {
                 "youtube": {
                     "title": youtube_title(target),
                     "type": "regularVideo" if target.yt_kind is YtKind.video else "short",
                     "categoryId": self._account.yt_category_id or "22",
+                    **own,
                 }
             }
+        if self._account.platform is Platform.tiktok and own:
+            data["metadata"] = {"tiktok": own}
         return data
 
     async def validate(self, target: PostTarget, media: MediaAsset) -> list[str]:
