@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -80,6 +81,31 @@ def validate_tiktok_url(url: str) -> str:
             detail={"url": url},
         )
     return url
+
+
+_SHORT_HOSTS = {"vm.tiktok.com", "vt.tiktok.com"}
+_VIDEO_PATH = re.compile(r"^/@([^/]+)/video/(\d+)")
+
+
+def canonical_tiktok_url(url: str) -> str:
+    """One URL per video: short links resolved, tracking query (?is_from_webapp=…) dropped.
+
+    Best effort: if the short link cannot be resolved, the link is kept as pasted."""
+    parsed = urlparse(url)
+    if parsed.hostname in _SHORT_HOSTS:
+        try:  # the short link answers with a redirect to the full one
+            res = httpx.head(url, timeout=5, follow_redirects=False)
+            parsed = urlparse(res.headers.get("location", ""))
+        except httpx.HTTPError as exc:
+            logger.warning("could not resolve %s: %r", url, exc)
+            return url
+    m = _VIDEO_PATH.match(parsed.path)
+    return f"https://www.tiktok.com/@{m[1]}/video/{m[2]}" if m else url
+
+
+def video_id(url: str) -> str | None:
+    m = _VIDEO_PATH.match(urlparse(url).path)
+    return m[2] if m else None
 
 
 def map_download_error(message: str) -> DomainError:

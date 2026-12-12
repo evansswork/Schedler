@@ -136,7 +136,9 @@ export function VideoLibrary({ selected, onToggle, onDeleted }: Props) {
                   </span>
                 )}
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-1.5 pt-6 text-left text-[11px] leading-tight text-white">
-                  <span className="line-clamp-2">{m.source_caption || 'Upload MP4'}</span>
+                  <span className="line-clamp-2 pr-7 lg:pr-0">
+                    {m.source_caption || 'Upload MP4'}
+                  </span>
                 </span>
                 {m.duration_s != null && (
                   <span className="absolute top-1.5 left-1.5 rounded bg-black/60 px-1 text-[10px] text-white tabular-nums">

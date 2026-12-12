@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import respx
 import time_machine
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
@@ -317,3 +318,31 @@ def test_same_link_twice_reuses_the_video(auth_client: TestClient, session: Sess
     assert again[0]["id"] == first[0]["id"]
     assert again[1]["id"] != first[0]["id"]
     assert len(session.exec(select(MediaAsset)).all()) == 2
+
+
+def test_same_video_in_another_link_form_reuses_it(
+    auth_client: TestClient, session: Session, http: respx.MockRouter
+) -> None:
+    old = make_media(
+        session,
+        status=MediaStatus.ready,
+        source_url="https://www.tiktok.com/@owner/video/7300000000000000009?is_from_webapp=1",
+    )
+    http.head("https://vt.tiktok.com/ZSabc/").respond(
+        301, headers={"location": "https://www.tiktok.com/@owner/video/7300000000000000009?_r=1"}
+    )
+    res = auth_client.post(
+        "/api/v1/media/links",
+        json={
+            "urls": [
+                "https://vt.tiktok.com/ZSabc/",
+                "https://m.tiktok.com/@owner/video/7300000000000000009?lang=id",
+                "https://www.tiktok.com/@owner/video/73000000000000000091",
+            ]
+        },
+    )
+    assert res.status_code == 201, res.text
+    ids = [m["id"] for m in res.json()]
+    assert ids[0] == ids[1] == old.id
+    assert ids[2] != old.id
+    assert res.json()[2]["source_url"] == "https://www.tiktok.com/@owner/video/73000000000000000091"
